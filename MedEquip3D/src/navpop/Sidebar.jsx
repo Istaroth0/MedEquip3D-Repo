@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { EQUIPMENT_SECTIONS } from '../equipmentSectionsData.js';
 import './Sidebar.css';
 
 const MedEquipLogo = ({ collapsed }) => (
@@ -226,6 +227,8 @@ const INITIAL_NOTIFICATIONS = [
   },
 ];
 
+const KNOWN_SECTIONS_KEY = 'medequip3d_known_section_ids';
+
 const Sidebar = ({
   userName = 'Dr. Maria Santos, RN',
   userEmail = 'maria.santos@medequip3d.edu',
@@ -240,6 +243,10 @@ const Sidebar = ({
   const [activeNav, setActiveNav] = useState('home');
   const [modulesOpen, setModulesOpen] = useState(true);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+
+  // Detect newly added entries in EQUIPMENT_SECTIONS
+  const [newSections, setNewSections] = useState([]);
+  const [showNewSectionPopup, setShowNewSectionPopup] = useState(false);
 
   // 'notifications' | 'feedback' | null
   const [activePopup, setActivePopup] = useState(null);
@@ -258,12 +265,36 @@ const Sidebar = ({
   const unreadCount = notifications.filter((n) => n.unread).length;
 
   useEffect(() => {
+    const currentIds = EQUIPMENT_SECTIONS.map((s) => s.id);
+    let knownIds = [];
+    try {
+      knownIds = JSON.parse(localStorage.getItem(KNOWN_SECTIONS_KEY) || '[]');
+    } catch {
+      knownIds = [];
+    }
+
+    if (knownIds.length === 0) {
+      localStorage.setItem(KNOWN_SECTIONS_KEY, JSON.stringify(currentIds));
+      return;
+    }
+
+    const added = EQUIPMENT_SECTIONS.filter((s) => !knownIds.includes(s.id));
+    if (added.length > 0) {
+      setNewSections(added);
+      setShowNewSectionPopup(true);
+      setModulesOpen(true);
+      localStorage.setItem(KNOWN_SECTIONS_KEY, JSON.stringify(currentIds));
+    }
+  }, []);
+
+  useEffect(() => {
     const handleClickOutside = (e) => {
       if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
         setProfileMenuOpen(false);
       }
       if (sidebarRef.current && !sidebarRef.current.contains(e.target)) {
         setActivePopup(null);
+        setShowNewSectionPopup(false);
       }
     };
 
@@ -271,6 +302,7 @@ const Sidebar = ({
       if (e.key === 'Escape') {
         setProfileMenuOpen(false);
         setActivePopup(null);
+        setShowNewSectionPopup(false);
       }
     };
 
@@ -296,24 +328,26 @@ const Sidebar = ({
     updateCollapsed(!isCollapsed);
   };
 
-  const handleNavClick = (id, label) => {
+  const handleNavClick = (id, label, extra = {}) => {
     setActiveNav(id);
     setActivePopup(null);
+    setShowNewSectionPopup(false);
     if (onSelectItem) {
-      onSelectItem({ id, label });
+      onSelectItem({ id, label, ...extra });
     }
   };
 
   const handleModulesClick = () => {
     setActivePopup(null);
+    setShowNewSectionPopup(false);
     if (isCollapsed) {
       updateCollapsed(false);
       setModulesOpen(true);
-      setActiveNav('modules');
+      handleNavClick('sections', 'Equipment Sections');
       return;
     }
     setModulesOpen((prev) => !prev);
-    setActiveNav('modules');
+    handleNavClick('sections', 'Equipment Sections');
   };
 
   const handleThemeToggle = () => {
@@ -324,6 +358,7 @@ const Sidebar = ({
 
   const handleTogglePopup = (popupName) => {
     setProfileMenuOpen(false);
+    setShowNewSectionPopup(false);
     setActivePopup((prev) => (prev === popupName ? null : popupName));
     if (popupName === 'feedback') {
       setFeedbackSent(false);
@@ -347,6 +382,8 @@ const Sidebar = ({
     if (notificationFilter === 'Admin Flags') return item.source === 'Admin Flag';
     return true;
   });
+
+  const newSectionIds = new Set(newSections.map((s) => s.id));
 
   const popupStyle = {
     position: 'fixed',
@@ -412,15 +449,34 @@ const Sidebar = ({
           <div className="nav-group">
             <button
               type="button"
-              className={`nav-item ${activeNav === 'modules' ? 'active' : ''}`}
+              className={`nav-item ${
+                activeNav === 'sections' || EQUIPMENT_SECTIONS.some((s) => s.id === activeNav)
+                  ? 'active'
+                  : ''
+              }`}
               onClick={handleModulesClick}
               aria-expanded={!isCollapsed && modulesOpen}
-              title="Equipment Modules"
+              title="Equipment Sections"
             >
               <span className="nav-icon">
                 <ModulesIcon />
               </span>
-              <span className="nav-label">Equipment Modules</span>
+              <span className="nav-label">Equipment Sections</span>
+              {!isCollapsed && newSections.length > 0 && (
+                <span
+                  style={{
+                    backgroundColor: 'rgba(5, 130, 55, 0.16)',
+                    color: darkMode ? '#4ade80' : '#058237',
+                    fontSize: '0.66rem',
+                    fontWeight: 700,
+                    padding: '1px 6px',
+                    borderRadius: '999px',
+                    marginRight: '4px',
+                  }}
+                >
+                  NEW
+                </span>
+              )}
               {!isCollapsed && (
                 <span className="nav-chevron">
                   <ChevronDownIcon rotated={modulesOpen} />
@@ -430,42 +486,50 @@ const Sidebar = ({
 
             {!isCollapsed && modulesOpen && (
               <div className="subnav-list">
-                <button
-                  type="button"
-                  className={`subnav-item ${
-                    activeNav === 'ventilator' ? 'active' : ''
-                  }`}
-                  onClick={() =>
-                    handleNavClick('ventilator', 'Mechanical Ventilator')
-                  }
-                >
-                  Mechanical Ventilator
-                </button>
-                <button
-                  type="button"
-                  className={`subnav-item ${
-                    activeNav === 'infusion-pump' ? 'active' : ''
-                  }`}
-                  onClick={() =>
-                    handleNavClick('infusion-pump', 'Volumetric Infusion Pump')
-                  }
-                >
-                  Volumetric Infusion Pump
-                </button>
-                <button
-                  type="button"
-                  className={`subnav-item ${activeNav === 'aed' ? 'active' : ''}`}
-                  onClick={() => handleNavClick('aed', 'AED & Defibrillator')}
-                >
-                  AED &amp; Defibrillator
-                </button>
-                <button
-                  type="button"
-                  className={`subnav-item ${activeNav === 'ecg' ? 'active' : ''}`}
-                  onClick={() => handleNavClick('ecg', 'ECG Machine')}
-                >
-                  ECG Machine
-                </button>
+                {EQUIPMENT_SECTIONS.map((sec) => {
+                  const isNewlyAdded = newSectionIds.has(sec.id);
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      className={`subnav-item ${activeNav === sec.id ? 'active' : ''}`}
+                      onClick={() =>
+                        handleNavClick(sec.id, sec.title, { section: sec })
+                      }
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '6px',
+                      }}
+                    >
+                      <span
+                        style={{
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {sec.title}
+                      </span>
+                      {isNewlyAdded && (
+                        <span
+                          style={{
+                            fontSize: '0.62rem',
+                            fontWeight: 700,
+                            padding: '1px 5px',
+                            borderRadius: '999px',
+                            backgroundColor: 'rgba(5, 130, 55, 0.18)',
+                            color: darkMode ? '#4ade80' : '#058237',
+                            flexShrink: 0,
+                          }}
+                        >
+                          NEW
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -546,7 +610,6 @@ const Sidebar = ({
             )}
           </div>
 
-          {/* Profile Card + Popup Menu */}
           <div
             className="profile-card"
             title={userName}
@@ -565,6 +628,7 @@ const Sidebar = ({
                   className="profile-more-btn"
                   onClick={() => {
                     setActivePopup(null);
+                    setShowNewSectionPopup(false);
                     setProfileMenuOpen((prev) => !prev);
                   }}
                   aria-label="More account options"
@@ -611,14 +675,6 @@ const Sidebar = ({
                         color: 'inherit',
                         fontWeight: 500,
                       }}
-                      onMouseEnter={(e) =>
-                        (e.currentTarget.style.backgroundColor = darkMode
-                          ? '#334155'
-                          : '#f1f5f9')
-                      }
-                      onMouseLeave={(e) =>
-                        (e.currentTarget.style.backgroundColor = 'transparent')
-                      }
                     >
                       Profile
                     </button>
@@ -628,9 +684,7 @@ const Sidebar = ({
                       role="menuitem"
                       onClick={() => {
                         setProfileMenuOpen(false);
-                        if (onLogout) {
-                          onLogout();
-                        }
+                        if (onLogout) onLogout();
                       }}
                       style={{
                         background: 'transparent',
@@ -643,14 +697,6 @@ const Sidebar = ({
                         color: '#ef4444',
                         fontWeight: 500,
                       }}
-                      onMouseEnter={(e) =>
-                        (e.currentTarget.style.backgroundColor = darkMode
-                          ? 'rgba(239, 68, 68, 0.15)'
-                          : '#fef2f2')
-                      }
-                      onMouseLeave={(e) =>
-                        (e.currentTarget.style.backgroundColor = 'transparent')
-                      }
                     >
                       Logout
                     </button>
@@ -662,7 +708,79 @@ const Sidebar = ({
         </div>
       </aside>
 
-      {/* Notifications Popup: Student Updates & Admin Flags */}
+      {/* New Equipment Section Pop-up */}
+      {showNewSectionPopup && newSections.length > 0 && (
+        <div
+          role="dialog"
+          aria-label="New equipment sections detected"
+          style={{ ...popupStyle, bottom: 'auto', top: '128px' }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '6px',
+            }}
+          >
+            <strong
+              style={{
+                fontSize: '0.9rem',
+                color: darkMode ? '#4ade80' : '#058237',
+              }}
+            >
+              New Section Added
+            </strong>
+            <button
+              type="button"
+              onClick={() => setShowNewSectionPopup(false)}
+              aria-label="Close new section popup"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: darkMode ? '#9ca3af' : '#6b7280',
+                fontSize: '1rem',
+                cursor: 'pointer',
+              }}
+            >
+              &times;
+            </button>
+          </div>
+          <p
+            style={{
+              fontSize: '0.76rem',
+              color: darkMode ? '#9ca3af' : '#6b7280',
+              marginBottom: '8px',
+            }}
+          >
+            Detected in <code>equipmentSectionsData.js</code>:
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {newSections.map((sec) => (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => handleNavClick(sec.id, sec.title, { section: sec })}
+                style={{
+                  textAlign: 'left',
+                  padding: '8px 10px',
+                  borderRadius: '8px',
+                  border: `1px solid ${darkMode ? '#1c2e4a' : '#e5e7eb'}`,
+                  backgroundColor: darkMode ? '#172844' : '#f8fafc',
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                }}
+              >
+                {sec.title} · <span style={{ fontWeight: 400 }}>{sec.section}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Notifications Popup */}
       {activePopup === 'notifications' && (
         <div role="dialog" aria-label="Notifications" style={popupStyle}>
           <div
@@ -674,15 +792,8 @@ const Sidebar = ({
             }}
           >
             <div>
-              <h3 style={{ fontSize: '0.98rem', fontWeight: 700 }}>
-                Notifications
-              </h3>
-              <p
-                style={{
-                  fontSize: '0.75rem',
-                  color: darkMode ? '#9ca3af' : '#6b7280',
-                }}
-              >
+              <h3 style={{ fontSize: '0.98rem', fontWeight: 700 }}>Notifications</h3>
+              <p style={{ fontSize: '0.75rem', color: darkMode ? '#9ca3af' : '#6b7280' }}>
                 Student submissions &amp; admin flags
               </p>
             </div>
@@ -721,7 +832,6 @@ const Sidebar = ({
             </div>
           </div>
 
-          {/* Filter Tabs */}
           <div
             style={{
               display: 'flex',
@@ -767,7 +877,6 @@ const Sidebar = ({
             })}
           </div>
 
-          {/* Notification Items */}
           <div
             style={{
               display: 'flex',
@@ -822,22 +931,11 @@ const Sidebar = ({
                     >
                       {item.source} · {item.sender}
                     </span>
-                    <span
-                      style={{
-                        fontSize: '0.68rem',
-                        color: darkMode ? '#9ca3af' : '#6b7280',
-                      }}
-                    >
+                    <span style={{ fontSize: '0.68rem', color: darkMode ? '#9ca3af' : '#6b7280' }}>
                       {item.time}
                     </span>
                   </div>
-                  <p
-                    style={{
-                      fontSize: '0.8rem',
-                      lineHeight: 1.38,
-                      color: darkMode ? '#e5e7eb' : '#1f2937',
-                    }}
-                  >
+                  <p style={{ fontSize: '0.8rem', lineHeight: 1.38 }}>
                     {item.message}
                   </p>
                 </div>
@@ -859,15 +957,8 @@ const Sidebar = ({
             }}
           >
             <div>
-              <h3 style={{ fontSize: '0.98rem', fontWeight: 700 }}>
-                Send Feedback
-              </h3>
-              <p
-                style={{
-                  fontSize: '0.75rem',
-                  color: darkMode ? '#9ca3af' : '#6b7280',
-                }}
-              >
+              <h3 style={{ fontSize: '0.98rem', fontWeight: 700 }}>Send Feedback</h3>
+              <p style={{ fontSize: '0.75rem', color: darkMode ? '#9ca3af' : '#6b7280' }}>
                 Share notes on MedEquip3D simulations or lab tools
               </p>
             </div>
@@ -938,7 +1029,6 @@ const Sidebar = ({
                     fontSize: '0.75rem',
                     fontWeight: 600,
                     marginBottom: '4px',
-                    color: darkMode ? '#d1d5db' : '#374151',
                   }}
                 >
                   Topic
@@ -971,7 +1061,6 @@ const Sidebar = ({
                     fontSize: '0.75rem',
                     fontWeight: 600,
                     marginBottom: '4px',
-                    color: darkMode ? '#d1d5db' : '#374151',
                   }}
                 >
                   Experience Rating
@@ -1024,7 +1113,6 @@ const Sidebar = ({
                     fontSize: '0.75rem',
                     fontWeight: 600,
                     marginBottom: '4px',
-                    color: darkMode ? '#d1d5db' : '#374151',
                   }}
                 >
                   Message
@@ -1032,10 +1120,9 @@ const Sidebar = ({
                 <textarea
                   id="feedback-message"
                   rows={3}
-                  placeholder="What can we improve in the simulator or lab workflow?"
+                  placeholder="Describe what worked well or what needs attention..."
                   value={feedbackMessage}
                   onChange={(e) => setFeedbackMessage(e.target.value)}
-                  required
                   style={{
                     width: '100%',
                     padding: '8px 10px',
@@ -1053,12 +1140,11 @@ const Sidebar = ({
               <button
                 type="submit"
                 style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '8px',
-                  border: 'none',
                   backgroundColor: '#058237',
                   color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '8px 12px',
                   fontSize: '0.84rem',
                   fontWeight: 600,
                   cursor: 'pointer',

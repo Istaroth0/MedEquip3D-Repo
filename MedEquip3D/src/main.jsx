@@ -4,14 +4,20 @@ import './index.css';
 import Login from './Login.jsx';
 import SignUp from './SignUp.jsx';
 import Sidebar from './navpop/Sidebar.jsx';
+import RightSidebar from './navpop/RightSidebar.jsx';
 import Dashboard from './Dashboard.jsx';
 import Profile from './Profile.jsx';
+import EquipmentSections from './EquipmentSections.jsx';
+import { EQUIPMENT_SECTIONS } from './equipmentSectionsData.js';
 
 function Root() {
   const [page, setPage] = useState('dashboard');
+  const [activeNav, setActiveNav] = useState('home');
   const [activeSection, setActiveSection] = useState('Home');
+  const [selectedSectionId, setSelectedSectionId] = useState(null);
   const [darkMode, setDarkMode] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [rightOpen, setRightOpen] = useState(true);
 
   useEffect(() => {
     document.documentElement.setAttribute(
@@ -26,7 +32,9 @@ function Root() {
         darkMode={darkMode}
         onSwitchToSignUp={() => setPage('signup')}
         onLoginSuccess={() => {
+          setActiveNav('home');
           setActiveSection('Home');
+          setSelectedSectionId(null);
           setPage('dashboard');
         }}
       />
@@ -39,14 +47,29 @@ function Root() {
         darkMode={darkMode}
         onSwitchToLogin={() => setPage('login')}
         onSignUpSuccess={() => {
+          setActiveNav('home');
           setActiveSection('Home');
+          setSelectedSectionId(null);
           setPage('dashboard');
         }}
       />
     );
   }
 
-  const sidebarWidth = sidebarCollapsed ? '76px' : '268px';
+  const leftWidth = sidebarCollapsed ? '76px' : '268px';
+  const isRightCollapsed = !rightOpen || activeNav === 'profile';
+  const rightWidth = isRightCollapsed ? '52px' : '300px';
+
+  const isEquipmentSectionItem = EQUIPMENT_SECTIONS.some(
+    (sec) => sec.id === activeNav
+  );
+  const showSectionsBoard = activeNav === 'sections' || isEquipmentSectionItem;
+
+  const goHome = () => {
+    setActiveNav('home');
+    setActiveSection('Home');
+    setSelectedSectionId(null);
+  };
 
   return (
     <div
@@ -54,9 +77,9 @@ function Root() {
         darkMode ? 'dark' : 'light'
       }`}
       style={{
-        display: 'flex',
         minHeight: '100dvh',
         width: '100%',
+        backgroundColor: darkMode ? '#0b1526' : '#f8fafc',
       }}
     >
       <Sidebar
@@ -64,41 +87,79 @@ function Root() {
         collapsed={sidebarCollapsed}
         onThemeChange={setDarkMode}
         onCollapseChange={setSidebarCollapsed}
-        onSelectItem={(item) => setActiveSection(item.label)}
+        onSelectItem={(item) => {
+          setActiveNav(item.id);
+          setActiveSection(item.label);
+
+          if (item.id === 'sections') {
+            setSelectedSectionId(null);
+          } else if (EQUIPMENT_SECTIONS.some((sec) => sec.id === item.id)) {
+            setSelectedSectionId(item.id);
+          } else {
+            setSelectedSectionId(null);
+          }
+        }}
         onLogout={() => setPage('login')}
       />
 
-      <main
-        className="app-main"
+      <div
+        className="app-content-row"
         style={{
-          flex: 1,
-          minWidth: 0,
-          marginLeft: sidebarWidth,
-          width: `calc(100% - ${sidebarWidth})`,
+          marginLeft: leftWidth,
+          marginRight: rightWidth,
+          minHeight: '100dvh',
+          display: 'flex',
+          flexDirection: 'column',
           transition:
-            'margin-left 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+            'margin-left 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
-        {activeSection === 'Home' && (
-          <Dashboard userName="Juan Dela Cruz" darkMode={darkMode} />
-        )}
+        <main
+          className="app-main"
+          style={{
+            flex: 1,
+            width: '100%',
+            minWidth: 0,
+          }}
+        >
+          {activeNav === 'home' && (
+            <Dashboard userName="Dr. Maria Santos, RN" darkMode={darkMode} />
+          )}
 
-        {activeSection === 'Profile' && (
-          <Profile
-            userName="Juan Dela Cruz"
-            userEmail="juan.delacruz@example.com"
-            initials="JD"
-            darkMode={darkMode}
-            onBackToHome={() => setActiveSection('Home')}
-          />
-        )}
+          {activeNav === 'profile' && (
+            <Profile
+              userName="Dr. Maria Santos, RN"
+              userEmail="maria.santos@medequip3d.edu"
+              initials="MS"
+              darkMode={darkMode}
+              onBackToHome={goHome}
+            />
+          )}
 
-        {activeSection !== 'Home' && activeSection !== 'Profile' && (
-          <div style={{ padding: '2rem' }}>
-            <h1>{activeSection}</h1>
-          </div>
-        )}
-      </main>
+          {showSectionsBoard && (
+            <EquipmentSections
+              darkMode={darkMode}
+              initialSectionId={selectedSectionId}
+              onOpenSection={(section) => setSelectedSectionId(section.id)}
+              onBackToHome={goHome}
+            />
+          )}
+
+          {activeNav !== 'home' &&
+            activeNav !== 'profile' &&
+            !showSectionsBoard && (
+              <div style={{ padding: '2rem' }}>
+                <h1>{activeSection}</h1>
+              </div>
+            )}
+        </main>
+      </div>
+
+      <RightSidebar
+        darkMode={darkMode}
+        collapsed={isRightCollapsed}
+        onToggleCollapse={() => setRightOpen((prev) => !prev)}
+      />
     </div>
   );
 }

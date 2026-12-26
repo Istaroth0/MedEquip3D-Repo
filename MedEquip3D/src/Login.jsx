@@ -1,26 +1,70 @@
 import React, { useState } from 'react';
+import { supabase } from './supabaseClient';
 import './Login.css';
 
 const Login = ({ onSwitchToSignUp, onLoginSuccess }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState(''); // State for invalid login feedback
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  // Email & Password Login (Role-based via Supabase profiles table)
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
+    setLoading(true);
 
-    // Temporary hardcoded credentials
-    const VALID_EMAIL = 'admin@medequip.com';
-    const VALID_PASSWORD = 'admin123';
+    const { data, error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
 
-    if (email === VALID_EMAIL && password === VALID_PASSWORD) {
-      setError('');
-      console.log('Login successful!');
+    if (authError) {
+      setLoading(false);
+      setError(authError.message);
+      return;
+    }
+
+    if (data?.user) {
+      // Kunin ang role ng user mula sa profiles table
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
+      setLoading(false);
+
+      if (profileError) {
+        setError('Could not fetch user role: ' + profileError.message);
+        return;
+      }
+
+      const userRole = profile?.role || 'instructor';
+
       if (onLoginSuccess) {
-        onLoginSuccess();
+        onLoginSuccess(data.user, userRole);
       }
     } else {
-      setError('Invalid email or password. Try admin@medequip.com / admin123');
+      setLoading(false);
+    }
+  };
+
+  // Google OAuth Login / Sign-Up (Role will be handled in main.jsx on session load)
+  const handleGoogleLogin = async () => {
+    setError('');
+    setLoading(true);
+
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+      },
+    });
+
+    if (oauthError) {
+      setError(oauthError.message);
+      setLoading(false);
     }
   };
 
@@ -44,7 +88,7 @@ const Login = ({ onSwitchToSignUp, onLoginSuccess }) => {
             </button>
           </p>
 
-          {/* Show error message if credentials don't match */}
+          {/* Show error message if login fails */}
           {error && (
             <p style={{ color: '#dc2626', fontSize: '0.9rem', marginBottom: '1rem' }}>
               {error}
@@ -81,8 +125,8 @@ const Login = ({ onSwitchToSignUp, onLoginSuccess }) => {
               </div>
             </div>
 
-            <button type="submit" className="btn-primary">
-              Log in
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? 'Logging in...' : 'Log in'}
             </button>
           </form>
 
@@ -90,8 +134,13 @@ const Login = ({ onSwitchToSignUp, onLoginSuccess }) => {
             <span>OR</span>
           </div>
 
-          <button type="button" className="btn-google">
-            Sign in with Google
+          <button
+            type="button"
+            className="btn-google"
+            onClick={handleGoogleLogin}
+            disabled={loading}
+          >
+            {loading ? 'Loading...' : 'Sign in with Google'}
           </button>
 
           <p className="terms-text">

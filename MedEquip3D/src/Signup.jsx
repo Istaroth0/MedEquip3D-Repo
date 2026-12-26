@@ -1,3 +1,4 @@
+import { supabase } from './supabaseClient';
 import React, { useState } from 'react';
 import './SignUp.css';
 
@@ -37,7 +38,7 @@ const EyeOffIcon = () => (
   </svg>
 );
 
-const SignUp = ({ onSwitchToLogin }) => {
+const SignUp = ({ onSwitchToLogin, onSignUpSuccess }) => {
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -49,6 +50,9 @@ const SignUp = ({ onSwitchToLogin }) => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
 
   const getPasswordStrength = (pwd) => {
     if (!pwd) return { level: 'none', label: 'Password Strength' };
@@ -72,19 +76,77 @@ const SignUp = ({ onSwitchToLogin }) => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    setError('');
+    setMessage('');
     setFormData((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
+    setMessage('');
+
     if (formData.password !== formData.confirmPassword) {
-      alert('Passwords do not match!');
+      setError('Passwords do not match.');
       return;
     }
-    console.log('Signing up with:', formData);
+
+    if (!formData.agreeTerms) {
+      setError('Please agree to the Terms of Service and Privacy Policy.');
+      return;
+    }
+
+    setLoading(true);
+    const fullName = `${formData.firstName.trim()} ${formData.lastName.trim()}`.trim();
+
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email: formData.email.trim(),
+      password: formData.password,
+      options: {
+        emailRedirectTo: window.location.origin,
+        data: {
+          first_name: formData.firstName.trim(),
+          last_name: formData.lastName.trim(),
+          full_name: fullName,
+        },
+      },
+    });
+
+    setLoading(false);
+
+    if (signUpError) {
+      setError(signUpError.message);
+      return;
+    }
+
+    if (data?.session) {
+      if (onSignUpSuccess) {
+        onSignUpSuccess(data.user);
+      }
+    } else {
+      setMessage('Account created. Check your email to confirm your account before logging in.');
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setError('');
+    setMessage('');
+    setLoading(true);
+
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+      },
+    });
+
+    if (oauthError) {
+      setError(oauthError.message);
+      setLoading(false);
+    }
   };
 
   return (
@@ -106,6 +168,18 @@ const SignUp = ({ onSwitchToLogin }) => {
               Log in here &rarr;
             </button>
           </p>
+
+          {error && (
+            <p style={{ color: '#dc2626', fontSize: '0.88rem', marginBottom: '0.85rem' }}>
+              {error}
+            </p>
+          )}
+
+          {message && (
+            <p style={{ color: '#058237', fontSize: '0.88rem', marginBottom: '0.85rem' }}>
+              {message}
+            </p>
+          )}
 
           <form onSubmit={handleSubmit} className="signup-form">
             <div className="name-row">
@@ -235,8 +309,8 @@ const SignUp = ({ onSwitchToLogin }) => {
               </label>
             </div>
 
-            <button type="submit" className="btn-primary">
-              Sign Up &rsaquo;
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? 'Signing up...' : 'Sign Up ›'}
             </button>
           </form>
 
@@ -244,8 +318,13 @@ const SignUp = ({ onSwitchToLogin }) => {
             <span>OR</span>
           </div>
 
-          <button type="button" className="btn-google">
-            Sign in with Google
+          <button
+            type="button"
+            className="btn-google"
+            onClick={handleGoogleLogin}
+            disabled={loading}
+          >
+            {loading ? 'Loading...' : 'Sign in with Google'}
           </button>
         </div>
       </div>

@@ -1,8 +1,9 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { supabase } from './supabaseClient';
 import './index.css';
 import Login from './Login.jsx';
-import SignUp from './SignUp.jsx';
+import SignUp from './Signup.jsx';
 import Sidebar from './navpop/Sidebar.jsx';
 import RightSidebar from './navpop/RightSidebar.jsx';
 import Dashboard from './Dashboard.jsx';
@@ -11,13 +12,15 @@ import EquipmentSections from './EquipmentSections.jsx';
 import { EQUIPMENT_SECTIONS } from './equipmentSectionsData.js';
 
 function Root() {
-  const [page, setPage] = useState('dashboard');
+  const [page, setPage] = useState('login');
   const [activeNav, setActiveNav] = useState('home');
   const [activeSection, setActiveSection] = useState('Home');
   const [selectedSectionId, setSelectedSectionId] = useState(null);
   const [darkMode, setDarkMode] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [rightOpen, setRightOpen] = useState(true);
+  const [user, setUser] = useState(null);
+  const [userRole, setUserRole] = useState('instructor');
 
   useEffect(() => {
     document.documentElement.setAttribute(
@@ -26,12 +29,67 @@ function Root() {
     );
   }, [darkMode]);
 
+  // Helper para kunin ang role mula sa profiles table
+  const fetchUserRole = async (userId) => {
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error fetching role:', error.message);
+      return 'instructor';
+    }
+
+    return profile?.role || 'instructor';
+  };
+
+  useEffect(() => {
+    const loadSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+
+      if (currentUser) {
+        const role = await fetchUserRole(currentUser.id);
+        setUserRole(role);
+        setPage('dashboard');
+      } else {
+        setUserRole('instructor');
+        setPage('login');
+      }
+    };
+
+    loadSession();
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      async (_event, session) => {
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
+
+        if (currentUser) {
+          const role = await fetchUserRole(currentUser.id);
+          setUserRole(role);
+          setPage('dashboard');
+        } else {
+          setUserRole('instructor');
+          setPage('login');
+        }
+      }
+    );
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
   if (page === 'login') {
     return (
       <Login
         darkMode={darkMode}
         onSwitchToSignUp={() => setPage('signup')}
-        onLoginSuccess={() => {
+        onLoginSuccess={(loggedInUser, role) => {
+          setUser(loggedInUser);
+          setUserRole(role || 'instructor');
           setActiveNav('home');
           setActiveSection('Home');
           setSelectedSectionId(null);
@@ -47,6 +105,7 @@ function Root() {
         darkMode={darkMode}
         onSwitchToLogin={() => setPage('login')}
         onSignUpSuccess={() => {
+          setUserRole('instructor');
           setActiveNav('home');
           setActiveSection('Home');
           setSelectedSectionId(null);
@@ -71,6 +130,23 @@ function Root() {
     setSelectedSectionId(null);
   };
 
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+    setUserRole('instructor');
+    setPage('login');
+  };
+
+  const displayName =
+    user?.user_metadata?.full_name || user?.email || 'User';
+  const displayEmail = user?.email || '';
+  const displayInitials = displayName
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <div
       className={`app-shell ${sidebarCollapsed ? 'is-collapsed' : 'is-expanded'} ${
@@ -85,6 +161,10 @@ function Root() {
       <Sidebar
         darkMode={darkMode}
         collapsed={sidebarCollapsed}
+        userRole={userRole}
+        userName={displayName}
+        userEmail={displayEmail}
+        initials={displayInitials}
         onThemeChange={setDarkMode}
         onCollapseChange={setSidebarCollapsed}
         onSelectItem={(item) => {
@@ -99,7 +179,7 @@ function Root() {
             setSelectedSectionId(null);
           }
         }}
-        onLogout={() => setPage('login')}
+        onLogout={handleLogout}
       />
 
       <div
@@ -123,14 +203,19 @@ function Root() {
           }}
         >
           {activeNav === 'home' && (
-            <Dashboard userName="Dr. Maria Santos, RN" darkMode={darkMode} />
+            <Dashboard
+              userName={displayName}
+              userRole={userRole}
+              darkMode={darkMode}
+            />
           )}
 
           {activeNav === 'profile' && (
             <Profile
-              userName="Dr. Maria Santos, RN"
-              userEmail="maria.santos@medequip3d.edu"
-              initials="MS"
+              userName={displayName}
+              userEmail={displayEmail}
+              userRole={userRole}
+              initials={displayInitials}
               darkMode={darkMode}
               onBackToHome={goHome}
             />

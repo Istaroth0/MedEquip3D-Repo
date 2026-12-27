@@ -223,6 +223,8 @@ function Root() {
 
           {showSectionsBoard && (
             <EquipmentSections
+              key={selectedSectionId || 'sections-board'}
+              userName={displayName}
               darkMode={darkMode}
               initialSectionId={selectedSectionId}
               onOpenSection={(section) => setSelectedSectionId(section.id)}

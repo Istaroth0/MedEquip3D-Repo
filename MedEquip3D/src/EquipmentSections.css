@@ -75,6 +75,32 @@
   font-size: 0.86rem;
 }
 
+.cls-select {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cls-border);
+  background-color: var(--cls-card);
+  color: inherit;
+  font-size: 0.85rem;
+}
+
+.cls-btn-primary {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: none;
+  background-color: #058237;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cls-btn-primary:hover {
+  background-color: #046b2d;
+}
+
 .cls-btn-secondary {
   height: 38px;
   padding: 0 14px;
@@ -85,6 +111,10 @@
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.cls-btn-secondary:hover {
+  background-color: var(--cls-subtle);
 }
 
 .cls-grid {
@@ -109,9 +139,22 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
 }
 
+.cls-card.selected {
+  outline: 2px solid #058237;
+  outline-offset: 1px;
+}
+
 .cls-banner {
   padding: 1.1rem 1.2rem;
   color: #ffffff;
+}
+
+.cls-banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
 }
 
 .cls-section-pill {
@@ -122,6 +165,36 @@
   border-radius: 999px;
   background-color: rgba(255, 255, 255, 0.2);
   margin-bottom: 0.5rem;
+}
+
+.cls-banner-top .cls-section-pill {
+  margin-bottom: 0;
+}
+
+.cls-card-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.cls-mini-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background-color: rgba(0, 0, 0, 0.22);
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cls-mini-btn:hover {
+  background-color: rgba(0, 0, 0, 0.38);
+}
+
+.cls-mini-btn.danger-solid {
+  background-color: #dc2626;
+  border-color: #dc2626;
 }
 
 .cls-card-title {
@@ -188,6 +261,19 @@
   color: #4ade80;
 }
 
+.cls-empty {
+  border: 1px dashed var(--cls-border);
+  border-radius: 14px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  background-color: var(--cls-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--cls-muted);
+}
+
 .cls-drawer-note {
   margin-top: 1.1rem;
   padding: 0.75rem 1rem;
@@ -195,4 +281,122 @@
   border: 1px solid var(--cls-border);
   background-color: var(--cls-card);
   font-size: 0.84rem;
+}
+
+/* Modal */
+.cls-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(2, 6, 23, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 200;
+}
+
+.cls-modal {
+  width: 100%;
+  max-width: 500px;
+  background-color: var(--cls-card);
+  color: inherit;
+  border: 1px solid var(--cls-border);
+  border-radius: 14px;
+  padding: 1.35rem;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+}
+
+.cls-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.cls-modal-header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.cls-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--cls-muted);
+  font-size: 1.35rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.cls-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.cls-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.cls-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cls-field input,
+.cls-field select,
+.cls-field textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--cls-border);
+  background-color: var(--cls-subtle);
+  color: inherit;
+  font-size: 0.86rem;
+  font-family: inherit;
+}
+
+.cls-swatches {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cls-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.cls-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #058237;
+}
+
+.cls-error {
+  color: #ef4444;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.cls-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 600px) {
+  .cls-board {
+    padding: 1.25rem 1rem;
+  }
+
+  .cls-form-row {
+    grid-template-columns: 1fr;
+  }
 }

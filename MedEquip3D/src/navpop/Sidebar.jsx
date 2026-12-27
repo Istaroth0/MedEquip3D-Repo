@@ -244,16 +244,13 @@ const Sidebar = ({
   const [modulesOpen, setModulesOpen] = useState(true);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
-  // Detect newly added entries in EQUIPMENT_SECTIONS
   const [newSections, setNewSections] = useState([]);
   const [showNewSectionPopup, setShowNewSectionPopup] = useState(false);
 
-  // 'notifications' | 'feedback' | null
   const [activePopup, setActivePopup] = useState(null);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [notificationFilter, setNotificationFilter] = useState('All');
 
-  // Feedback form state
   const [feedbackCategory, setFeedbackCategory] = useState('Simulation UX');
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [feedbackMessage, setFeedbackMessage] = useState('');
@@ -384,29 +381,13 @@ const Sidebar = ({
   });
 
   const newSectionIds = new Set(newSections.map((s) => s.id));
-
-  const popupStyle = {
-    position: 'fixed',
-    left: isCollapsed ? '88px' : '280px',
-    bottom: '24px',
-    width: '340px',
-    maxWidth: 'calc(100vw - 96px)',
-    backgroundColor: darkMode ? '#101d33' : '#ffffff',
-    color: darkMode ? '#f3f4f6' : '#111827',
-    border: `1px solid ${darkMode ? '#1c2e4a' : '#e5e7eb'}`,
-    borderRadius: '14px',
-    boxShadow: '0 16px 36px rgba(0, 0, 0, 0.2)',
-    padding: '14px',
-    zIndex: 120,
-    transition: 'left 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
-  };
+  const themeClass = darkMode ? 'dark' : 'light';
+  const popupPositionClass = isCollapsed ? 'is-collapsed' : 'is-expanded';
 
   return (
     <div ref={sidebarRef}>
       <aside
-        className={`sidebar ${isCollapsed ? 'collapsed' : ''} ${
-          darkMode ? 'dark' : 'light'
-        }`}
+        className={`sidebar ${isCollapsed ? 'collapsed' : ''} ${themeClass}`}
         aria-label="Sidebar Navigation"
       >
         <div className="sidebar-header">
@@ -463,19 +444,7 @@ const Sidebar = ({
               </span>
               <span className="nav-label">Equipment Sections</span>
               {!isCollapsed && newSections.length > 0 && (
-                <span
-                  style={{
-                    backgroundColor: 'rgba(5, 130, 55, 0.16)',
-                    color: darkMode ? '#4ade80' : '#058237',
-                    fontSize: '0.66rem',
-                    fontWeight: 700,
-                    padding: '1px 6px',
-                    borderRadius: '999px',
-                    marginRight: '4px',
-                  }}
-                >
-                  NEW
-                </span>
+                <span className="nav-badge-new">NEW</span>
               )}
               {!isCollapsed && (
                 <span className="nav-chevron">
@@ -496,36 +465,10 @@ const Sidebar = ({
                       onClick={() =>
                         handleNavClick(sec.id, sec.title, { section: sec })
                       }
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '6px',
-                      }}
                     >
-                      <span
-                        style={{
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {sec.title}
-                      </span>
+                      <span className="subnav-label">{sec.title}</span>
                       {isNewlyAdded && (
-                        <span
-                          style={{
-                            fontSize: '0.62rem',
-                            fontWeight: 700,
-                            padding: '1px 5px',
-                            borderRadius: '999px',
-                            backgroundColor: 'rgba(5, 130, 55, 0.18)',
-                            color: darkMode ? '#4ade80' : '#058237',
-                            flexShrink: 0,
-                          }}
-                        >
-                          NEW
-                        </span>
+                        <span className="subnav-badge-new">NEW</span>
                       )}
                     </button>
                   );
@@ -542,26 +485,13 @@ const Sidebar = ({
             onClick={() => handleTogglePopup('notifications')}
             aria-expanded={activePopup === 'notifications'}
             title="Notifications"
-            style={{ position: 'relative' }}
           >
             <span className="nav-icon">
               <BellIcon />
             </span>
             <span className="nav-label">Notifications</span>
             {!isCollapsed && unreadCount > 0 && (
-              <span
-                style={{
-                  backgroundColor: '#058237',
-                  color: '#ffffff',
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  padding: '1px 7px',
-                  borderRadius: '999px',
-                  lineHeight: 1.4,
-                }}
-              >
-                {unreadCount}
-              </span>
+              <span className="nav-badge-count">{unreadCount}</span>
             )}
           </button>
 
@@ -578,15 +508,23 @@ const Sidebar = ({
             <span className="nav-label">Send feedback</span>
           </button>
 
-          <div className="nav-item mode-row" title={darkMode ? 'Dark Mode' : 'Light Mode'}>
+          <button
+            type="button"
+            className="nav-item mode-row"
+            title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            onClick={() => {
+              if (isCollapsed) handleThemeToggle();
+            }}
+          >
             <span className="nav-icon">
               {darkMode ? <MoonIcon /> : <SunIcon />}
             </span>
             <span className="nav-label">{darkMode ? 'Dark Mode' : 'Light Mode'}</span>
             {!isCollapsed && (
-              <button
-                type="button"
+              <span
                 role="switch"
+                tabIndex={0}
                 aria-checked={darkMode}
                 aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 title={
@@ -595,7 +533,17 @@ const Sidebar = ({
                     : 'Light Mode ON (Click for Dark Mode)'
                 }
                 className={`theme-switch ${darkMode ? 'on' : ''}`}
-                onClick={handleThemeToggle}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleThemeToggle();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleThemeToggle();
+                  }
+                }}
               >
                 <span className="theme-switch-track-icon sun-cue" aria-hidden="true">
                   <SunIcon />
@@ -606,17 +554,31 @@ const Sidebar = ({
                 <span className="theme-switch-thumb">
                   {darkMode ? <MoonIcon /> : <SunIcon />}
                 </span>
-              </button>
+              </span>
             )}
-          </div>
+          </button>
 
           <div
             className="profile-card"
             title={userName}
             ref={profileMenuRef}
-            style={{ position: 'relative' }}
           >
-            <div className="profile-avatar">{initials}</div>
+            <button
+              type="button"
+              className="profile-avatar"
+              onClick={() => {
+                if (isCollapsed) {
+                  setActivePopup(null);
+                  setShowNewSectionPopup(false);
+                  setProfileMenuOpen((prev) => !prev);
+                }
+              }}
+              aria-label={isCollapsed ? 'Open account menu' : undefined}
+              aria-expanded={isCollapsed ? profileMenuOpen : undefined}
+            >
+              {initials}
+            </button>
+
             {!isCollapsed && (
               <>
                 <div className="profile-info">
@@ -636,73 +598,38 @@ const Sidebar = ({
                 >
                   <MoreDotsIcon />
                 </button>
-
-                {profileMenuOpen && (
-                  <div
-                    role="menu"
-                    style={{
-                      position: 'absolute',
-                      bottom: 'calc(100% + 8px)',
-                      right: 0,
-                      minWidth: '165px',
-                      backgroundColor: darkMode ? '#1e293b' : '#ffffff',
-                      color: darkMode ? '#f8fafc' : '#0f172a',
-                      border: `1px solid ${darkMode ? '#334155' : '#e2e8f0'}`,
-                      borderRadius: '10px',
-                      boxShadow: '0 10px 25px rgba(0, 0, 0, 0.14)',
-                      padding: '0.35rem',
-                      zIndex: 100,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.2rem',
-                    }}
-                  >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setProfileMenuOpen(false);
-                        handleNavClick('profile', 'Profile');
-                      }}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        textAlign: 'left',
-                        padding: '0.55rem 0.75rem',
-                        borderRadius: '6px',
-                        cursor: 'pointer',
-                        fontSize: '0.88rem',
-                        color: 'inherit',
-                        fontWeight: 500,
-                      }}
-                    >
-                      Profile
-                    </button>
-
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setProfileMenuOpen(false);
-                        if (onLogout) onLogout();
-                      }}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        textAlign: 'left',
-                        padding: '0.55rem 0.75rem',
-                        borderRadius: '6px',
-                        cursor: 'pointer',
-                        fontSize: '0.88rem',
-                        color: '#ef4444',
-                        fontWeight: 500,
-                      }}
-                    >
-                      Logout
-                    </button>
-                  </div>
-                )}
               </>
+            )}
+
+            {profileMenuOpen && (
+              <div
+                role="menu"
+                className={`profile-menu ${themeClass} ${popupPositionClass}`}
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="profile-menu-item"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    handleNavClick('profile', 'Profile');
+                  }}
+                >
+                  Profile
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="profile-menu-item danger"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    if (onLogout) onLogout();
+                  }}
+                >
+                  Logout
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -713,67 +640,31 @@ const Sidebar = ({
         <div
           role="dialog"
           aria-label="New equipment sections detected"
-          style={{ ...popupStyle, bottom: 'auto', top: '128px' }}
+          className={`sidebar-popup new-section-popup ${themeClass} ${popupPositionClass}`}
         >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '6px',
-            }}
-          >
-            <strong
-              style={{
-                fontSize: '0.9rem',
-                color: darkMode ? '#4ade80' : '#058237',
-              }}
-            >
-              New Section Added
-            </strong>
+          <div className="popup-header">
+            <strong className="popup-accent-title">New Section Added</strong>
             <button
               type="button"
               onClick={() => setShowNewSectionPopup(false)}
               aria-label="Close new section popup"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: darkMode ? '#9ca3af' : '#6b7280',
-                fontSize: '1rem',
-                cursor: 'pointer',
-              }}
+              className="popup-close-btn"
             >
               &times;
             </button>
           </div>
-          <p
-            style={{
-              fontSize: '0.76rem',
-              color: darkMode ? '#9ca3af' : '#6b7280',
-              marginBottom: '8px',
-            }}
-          >
+          <p className="popup-subtitle">
             Detected in <code>equipmentSectionsData.js</code>:
           </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div className="new-section-list">
             {newSections.map((sec) => (
               <button
                 key={sec.id}
                 type="button"
                 onClick={() => handleNavClick(sec.id, sec.title, { section: sec })}
-                style={{
-                  textAlign: 'left',
-                  padding: '8px 10px',
-                  borderRadius: '8px',
-                  border: `1px solid ${darkMode ? '#1c2e4a' : '#e5e7eb'}`,
-                  backgroundColor: darkMode ? '#172844' : '#f8fafc',
-                  color: 'inherit',
-                  cursor: 'pointer',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                }}
+                className="new-section-item"
               >
-                {sec.title} · <span style={{ fontWeight: 400 }}>{sec.section}</span>
+                {sec.title} · <span>{sec.section}</span>
               </button>
             ))}
           </div>
@@ -782,34 +673,22 @@ const Sidebar = ({
 
       {/* Notifications Popup */}
       {activePopup === 'notifications' && (
-        <div role="dialog" aria-label="Notifications" style={popupStyle}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '10px',
-            }}
-          >
+        <div
+          role="dialog"
+          aria-label="Notifications"
+          className={`sidebar-popup ${themeClass} ${popupPositionClass}`}
+        >
+          <div className="popup-header">
             <div>
-              <h3 style={{ fontSize: '0.98rem', fontWeight: 700 }}>Notifications</h3>
-              <p style={{ fontSize: '0.75rem', color: darkMode ? '#9ca3af' : '#6b7280' }}>
-                Student submissions &amp; admin flags
-              </p>
+              <h3 className="popup-title">Notifications</h3>
+              <p className="popup-subtitle">Student submissions &amp; admin flags</p>
             </div>
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <div className="popup-header-actions">
               {unreadCount > 0 && (
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: darkMode ? '#4ade80' : '#058237',
-                    fontSize: '0.74rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
+                  className="popup-action-link"
                 >
                   Mark all read
                 </button>
@@ -818,30 +697,14 @@ const Sidebar = ({
                 type="button"
                 onClick={() => setActivePopup(null)}
                 aria-label="Close notifications"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: darkMode ? '#9ca3af' : '#6b7280',
-                  fontSize: '1rem',
-                  cursor: 'pointer',
-                  padding: '0 4px',
-                }}
+                className="popup-close-btn"
               >
                 &times;
               </button>
             </div>
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              gap: '4px',
-              marginBottom: '10px',
-              backgroundColor: darkMode ? '#172844' : '#f1f5f9',
-              padding: '3px',
-              borderRadius: '8px',
-            }}
-          >
+          <div className="notification-tabs">
             {['All', 'Students', 'Admin Flags'].map((tab) => {
               const active = notificationFilter === tab;
               return (
@@ -849,27 +712,7 @@ const Sidebar = ({
                   key={tab}
                   type="button"
                   onClick={() => setNotificationFilter(tab)}
-                  style={{
-                    flex: 1,
-                    border: 'none',
-                    borderRadius: '6px',
-                    padding: '5px 6px',
-                    fontSize: '0.74rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    backgroundColor: active
-                      ? darkMode
-                        ? '#101d33'
-                        : '#ffffff'
-                      : 'transparent',
-                    color: active
-                      ? darkMode
-                        ? '#4ade80'
-                        : '#058237'
-                      : darkMode
-                      ? '#9ca3af'
-                      : '#6b7280',
-                  }}
+                  className={`notification-tab ${active ? 'active' : ''}`}
                 >
                   {tab}
                 </button>
@@ -877,67 +720,21 @@ const Sidebar = ({
             })}
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-              maxHeight: '270px',
-              overflowY: 'auto',
-            }}
-          >
+          <div className="notification-list">
             {filteredNotifications.map((item) => {
               const isFlag = item.source === 'Admin Flag';
               return (
                 <div
                   key={item.id}
-                  style={{
-                    padding: '9px 10px',
-                    borderRadius: '10px',
-                    border: `1px solid ${darkMode ? '#1c2e4a' : '#e5e7eb'}`,
-                    backgroundColor: item.unread
-                      ? darkMode
-                        ? 'rgba(74, 222, 128, 0.06)'
-                        : 'rgba(5, 130, 55, 0.04)'
-                      : 'transparent',
-                  }}
+                  className={`notification-card ${item.unread ? 'unread' : ''}`}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '6px',
-                      marginBottom: '3px',
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: '0.68rem',
-                        fontWeight: 700,
-                        padding: '2px 7px',
-                        borderRadius: '999px',
-                        backgroundColor: isFlag
-                          ? 'rgba(217, 119, 6, 0.16)'
-                          : 'rgba(5, 130, 55, 0.14)',
-                        color: isFlag
-                          ? darkMode
-                            ? '#fbbf24'
-                            : '#b45309'
-                          : darkMode
-                          ? '#4ade80'
-                          : '#058237',
-                      }}
-                    >
+                  <div className="notification-meta">
+                    <span className={`notification-pill ${isFlag ? 'flag' : 'student'}`}>
                       {item.source} · {item.sender}
                     </span>
-                    <span style={{ fontSize: '0.68rem', color: darkMode ? '#9ca3af' : '#6b7280' }}>
-                      {item.time}
-                    </span>
+                    <span className="notification-time">{item.time}</span>
                   </div>
-                  <p style={{ fontSize: '0.8rem', lineHeight: 1.38 }}>
-                    {item.message}
-                  </p>
+                  <p className="notification-message">{item.message}</p>
                 </div>
               );
             })}
@@ -947,18 +744,15 @@ const Sidebar = ({
 
       {/* Send Feedback Popup */}
       {activePopup === 'feedback' && (
-        <div role="dialog" aria-label="Send feedback" style={popupStyle}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '10px',
-            }}
-          >
+        <div
+          role="dialog"
+          aria-label="Send feedback"
+          className={`sidebar-popup ${themeClass} ${popupPositionClass}`}
+        >
+          <div className="popup-header">
             <div>
-              <h3 style={{ fontSize: '0.98rem', fontWeight: 700 }}>Send Feedback</h3>
-              <p style={{ fontSize: '0.75rem', color: darkMode ? '#9ca3af' : '#6b7280' }}>
+              <h3 className="popup-title">Send Feedback</h3>
+              <p className="popup-subtitle">
                 Share notes on MedEquip3D simulations or lab tools
               </p>
             </div>
@@ -966,191 +760,64 @@ const Sidebar = ({
               type="button"
               onClick={() => setActivePopup(null)}
               aria-label="Close feedback"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: darkMode ? '#9ca3af' : '#6b7280',
-                fontSize: '1rem',
-                cursor: 'pointer',
-                padding: '0 4px',
-              }}
+              className="popup-close-btn"
             >
               &times;
             </button>
           </div>
 
           {feedbackSent ? (
-            <div
-              style={{
-                padding: '14px',
-                borderRadius: '10px',
-                backgroundColor: darkMode
-                  ? 'rgba(74, 222, 128, 0.12)'
-                  : 'rgba(5, 130, 55, 0.1)',
-                color: darkMode ? '#4ade80' : '#058237',
-                fontSize: '0.83rem',
-                lineHeight: 1.45,
-              }}
-            >
-              <strong style={{ display: 'block', marginBottom: '4px' }}>
-                Thank you for your feedback!
-              </strong>
+            <div className="feedback-success">
+              <strong>Thank you for your feedback!</strong>
               Your {feedbackCategory.toLowerCase()} note ({feedbackRating}/5) has been
               logged for the MedEquip3D team.
-              <div style={{ marginTop: '10px' }}>
+              <div className="feedback-success-actions">
                 <button
                   type="button"
                   onClick={() => setFeedbackSent(false)}
-                  style={{
-                    backgroundColor: '#058237',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: '7px',
-                    padding: '6px 12px',
-                    fontSize: '0.78rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
+                  className="popup-primary-btn"
                 >
                   Send another
                 </button>
               </div>
             </div>
           ) : (
-            <form
-              onSubmit={handleFeedbackSubmit}
-              style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
-            >
-              <div>
-                <label
-                  htmlFor="feedback-category"
-                  style={{
-                    display: 'block',
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    marginBottom: '4px',
-                  }}
-                >
-                  Topic
-                </label>
-                <select
-                  id="feedback-category"
-                  value={feedbackCategory}
-                  onChange={(e) => setFeedbackCategory(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '7px 10px',
-                    borderRadius: '8px',
-                    border: `1px solid ${darkMode ? '#1c2e4a' : '#d1d5db'}`,
-                    backgroundColor: darkMode ? '#172844' : '#f9fafb',
-                    color: 'inherit',
-                    fontSize: '0.82rem',
-                  }}
-                >
-                  <option value="Simulation UX">Simulation UX</option>
-                  <option value="3D / AR Equipment Model">3D / AR Equipment Model</option>
-                  <option value="Evaluation & Grading">Evaluation &amp; Grading</option>
-                  <option value="Bug Report">Bug Report</option>
-                </select>
-              </div>
-
-              <div>
-                <span
-                  style={{
-                    display: 'block',
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    marginBottom: '4px',
-                  }}
-                >
-                  Experience Rating
-                </span>
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  {[1, 2, 3, 4, 5].map((num) => (
-                    <button
-                      key={num}
-                      type="button"
-                      onClick={() => setFeedbackRating(num)}
-                      style={{
-                        flex: 1,
-                        padding: '6px 0',
-                        borderRadius: '7px',
-                        border: `1px solid ${
-                          feedbackRating === num
-                            ? '#058237'
-                            : darkMode
-                            ? '#1c2e4a'
-                            : '#d1d5db'
-                        }`,
-                        backgroundColor:
-                          feedbackRating === num
-                            ? '#058237'
-                            : darkMode
-                            ? '#172844'
-                            : '#f9fafb',
-                        color:
-                          feedbackRating === num
-                            ? '#ffffff'
-                            : darkMode
-                            ? '#e5e7eb'
-                            : '#111827',
-                        fontSize: '0.8rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {num}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="feedback-message"
-                  style={{
-                    display: 'block',
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    marginBottom: '4px',
-                  }}
-                >
-                  Message
-                </label>
-                <textarea
-                  id="feedback-message"
-                  rows={3}
-                  placeholder="Describe what worked well or what needs attention..."
-                  value={feedbackMessage}
-                  onChange={(e) => setFeedbackMessage(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    border: `1px solid ${darkMode ? '#1c2e4a' : '#d1d5db'}`,
-                    backgroundColor: darkMode ? '#172844' : '#f9fafb',
-                    color: 'inherit',
-                    fontSize: '0.82rem',
-                    resize: 'vertical',
-                    fontFamily: 'inherit',
-                  }}
-                />
-              </div>
-
-              <button
-                type="submit"
-                style={{
-                  backgroundColor: '#058237',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  padding: '8px 12px',
-                  fontSize: '0.84rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
+            <form onSubmit={handleFeedbackSubmit} className="feedback-form">
+              <select
+                value={feedbackCategory}
+                onChange={(e) => setFeedbackCategory(e.target.value)}
+                className="feedback-select"
               >
-                Submit Feedback
+                <option value="Simulation UX">Simulation UX</option>
+                <option value="3D / AR Accuracy">3D / AR Accuracy</option>
+                <option value="Bug Report">Bug Report</option>
+              </select>
+
+              <div className="feedback-rating-row">
+                {[1, 2, 3, 4, 5].map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setFeedbackRating(num)}
+                    className={`feedback-rating-btn ${
+                      feedbackRating === num ? 'active' : ''
+                    }`}
+                  >
+                    {num}
+                  </button>
+                ))}
+              </div>
+
+              <textarea
+                rows={3}
+                placeholder="Write your feedback..."
+                value={feedbackMessage}
+                onChange={(e) => setFeedbackMessage(e.target.value)}
+                className="feedback-textarea"
+              />
+
+              <button type="submit" className="popup-primary-btn full-width">
+                Submit feedback
               </button>
             </form>
           )}

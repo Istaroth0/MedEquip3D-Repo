@@ -10,6 +10,10 @@ import AdminSideBar from './adminside/adminNavpop/adminSideBar.jsx';
 import AdminRightSidebar from './adminside/adminNavpop/adminRightsidebar.jsx';
 import Dashboard from './Dashboard.jsx';
 import AdminDashboard from './adminside/adminDashboard.jsx';
+import Instructors from './adminside/Instructors.jsx';
+import Students from './adminside/Students.jsx';
+import RoleRequest from './adminside/roleRequest.jsx';
+import AdminFeedback from './adminside/adminFeedback.jsx';
 import Profile from './Profile.jsx';
 import EquipmentSections from './EquipmentSections.jsx';
 import { EQUIPMENT_SECTIONS } from './equipmentSectionsData.js';
@@ -124,7 +128,7 @@ function Root() {
   }
 
   const isAdmin = userRole === 'admin';
-  const leftWidth = sidebarCollapsed ? '76px' : '268px';
+  const leftWidth = isAdmin && sidebarCollapsed ? '0px' : sidebarCollapsed ? '76px' : '268px';
   const isRightCollapsed = !rightOpen || activeNav === 'profile';
   const rightWidth = isRightCollapsed ? '52px' : '300px';
 
@@ -132,6 +136,13 @@ function Root() {
     !isAdmin && EQUIPMENT_SECTIONS.some((sec) => sec.id === activeNav);
   const showSectionsBoard =
     !isAdmin && (activeNav === 'sections' || isEquipmentSectionItem);
+
+  const isHandledAdminRoute =
+    isAdmin &&
+    (activeNav === 'instructors' ||
+      activeNav === 'students' ||
+      activeNav === 'role-requests' ||
+      activeNav === 'feedbacks');
 
   const goHome = () => {
     setActiveNav('home');
@@ -184,6 +195,8 @@ function Root() {
             setSelectedSectionId(null);
             if (item.id === 'home') {
               setActiveQueue(null);
+            } else if (item.id === 'flagged-logs') {
+              setActiveQueue('flags');
             }
           }}
           onLogout={handleLogout}
@@ -260,6 +273,22 @@ function Root() {
               />
             ))}
 
+          {isAdmin && activeNav === 'instructors' && (
+            <Instructors darkMode={darkMode} onBackToHome={goHome} />
+          )}
+
+          {isAdmin && activeNav === 'students' && (
+            <Students darkMode={darkMode} onBackToHome={goHome} />
+          )}
+
+          {isAdmin && activeNav === 'role-requests' && (
+            <RoleRequest darkMode={darkMode} onBackToHome={goHome} />
+          )}
+
+          {isAdmin && activeNav === 'feedbacks' && (
+            <AdminFeedback darkMode={darkMode} onBackToHome={goHome} />
+          )}
+
           {activeNav === 'profile' && (
             <Profile
               userName={displayName}
@@ -283,6 +312,7 @@ function Root() {
           )}
 
           {activeNav !== 'home' &&
+            !isHandledAdminRoute &&
             activeNav !== 'profile' &&
             !showSectionsBoard && (
               <div style={{ padding: '2rem' }}>

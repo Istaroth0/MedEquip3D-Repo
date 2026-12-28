@@ -2,6 +2,27 @@ import React, { useState } from 'react';
 import { supabase } from './supabaseClient';
 import './Login.css';
 
+const TEMP_ACCOUNTS = {
+  'instructor@medequip.com': {
+    password: 'instructor123',
+    role: 'instructor',
+    user: {
+      id: 'temp-instructor',
+      email: 'instructor@medequip.com',
+      user_metadata: { full_name: 'Temp Instructor' },
+    },
+  },
+  'admin@medequip.com': {
+    password: 'admin123',
+    role: 'admin',
+    user: {
+      id: 'temp-admin',
+      email: 'admin@medequip.com',
+      user_metadata: { full_name: 'Temp Admin' },
+    },
+  },
+};
+
 const Login = ({ onSwitchToSignUp, onLoginSuccess }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -13,6 +34,21 @@ const Login = ({ onSwitchToSignUp, onLoginSuccess }) => {
     e.preventDefault();
     setError('');
     setLoading(true);
+
+    // Temporary role-locked credentials (remove once Supabase auth/profiles are ready)
+    const normalizedEmail = email.trim().toLowerCase();
+    const tempAccount = TEMP_ACCOUNTS[normalizedEmail];
+    if (tempAccount) {
+      setLoading(false);
+      if (password !== tempAccount.password) {
+        setError('Invalid email or password.');
+        return;
+      }
+      if (onLoginSuccess) {
+        onLoginSuccess(tempAccount.user, tempAccount.role);
+      }
+      return;
+    }
 
     const { data, error: authError } = await supabase.auth.signInWithPassword({
       email: email.trim(),

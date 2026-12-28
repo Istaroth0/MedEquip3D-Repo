@@ -1,0 +1,438 @@
+.admin-right-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 300px;
+  height: 100vh;
+  height: 100dvh;
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  z-index: 35;
+  transition:
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.admin-right-sidebar.light {
+  background-color: #ffffff;
+  color: #111827;
+  border-left: 1px solid #e5e7eb;
+}
+
+.admin-right-sidebar.dark {
+  background-color: #091310;
+  color: #e5e7eb;
+  border-left: 1px solid #162922;
+}
+
+.admin-right-sidebar.collapsed {
+  width: 52px;
+  padding: 12px 6px;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.admin-right-sidebar .right-rail-expand-btn {
+  width: 38px;
+  height: 54px;
+  border-radius: 10px;
+  border: 1px solid rgba(5, 130, 55, 0.25);
+  background: rgba(5, 130, 55, 0.08);
+  color: #058237;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.admin-right-sidebar.dark .right-rail-expand-btn {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+  border-color: rgba(74, 222, 128, 0.25);
+}
+
+.admin-right-sidebar .rail-day-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.admin-right-sidebar .rail-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #d97706;
+  margin-top: 8px;
+}
+
+.admin-right-sidebar .right-sidebar-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-right-sidebar .right-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #058237;
+}
+
+.admin-right-sidebar.dark .right-eyebrow {
+  color: #4ade80;
+}
+
+.admin-right-sidebar .right-title {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.admin-right-sidebar .right-clock {
+  font-size: 0.73rem;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+.admin-right-sidebar.dark .right-clock {
+  color: #9ca3af;
+}
+
+.admin-right-sidebar .right-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.admin-right-sidebar .icon-chip-btn {
+  border: 1px solid #e5e7eb;
+  background: transparent;
+  color: inherit;
+  border-radius: 7px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-right-sidebar.dark .icon-chip-btn {
+  border-color: #1c332b;
+}
+
+.admin-right-sidebar .icon-chip-btn:hover {
+  background-color: rgba(5, 130, 55, 0.1);
+}
+
+.admin-right-sidebar .right-queue-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.admin-right-sidebar .queue-pill {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background-color: rgba(5, 130, 55, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+  color: inherit;
+}
+
+.admin-right-sidebar.dark .queue-pill {
+  border-color: #1c332b;
+  background-color: rgba(74, 222, 128, 0.08);
+}
+
+.admin-right-sidebar .queue-pill.warn {
+  background-color: rgba(217, 119, 6, 0.08);
+  border-color: rgba(217, 119, 6, 0.25);
+}
+
+.admin-right-sidebar .queue-pill.btn-pill {
+  cursor: pointer;
+}
+
+.admin-right-sidebar .queue-pill strong {
+  font-size: 1rem;
+  line-height: 1.1;
+}
+
+.admin-right-sidebar .queue-pill span {
+  font-size: 0.7rem;
+  color: #6b7280;
+}
+
+.admin-right-sidebar.dark .queue-pill span {
+  color: #9ca3af;
+}
+
+.admin-right-sidebar .lab-status-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background-color: #f3f4f6;
+}
+
+.admin-right-sidebar.dark .lab-status-strip {
+  background-color: #12241e;
+}
+
+.admin-right-sidebar .status-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #16a34a;
+  flex-shrink: 0;
+}
+
+.admin-right-sidebar .status-count {
+  margin-left: auto;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.admin-right-sidebar.dark .status-count {
+  color: #9ca3af;
+}
+
+.admin-right-sidebar .mini-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-right-sidebar .weekdays-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.admin-right-sidebar .days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.admin-right-sidebar .day-cell {
+  position: relative;
+  height: 30px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.admin-right-sidebar .day-cell:not(.empty):hover {
+  background-color: rgba(5, 130, 55, 0.12);
+}
+
+.admin-right-sidebar .day-cell.today {
+  border: 1px solid #058237;
+  font-weight: 700;
+}
+
+.admin-right-sidebar .day-cell.selected {
+  background-color: #058237;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.admin-right-sidebar .day-cell.has-events::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: #d97706;
+}
+
+.admin-right-sidebar .right-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-right-sidebar .section-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-right-sidebar .section-heading-row h3,
+.admin-right-sidebar .scratchpad-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.admin-right-sidebar .section-heading-row span {
+  font-size: 0.7rem;
+  color: #6b7280;
+}
+
+.admin-right-sidebar .add-agenda-btn,
+.admin-right-sidebar .clear-note-btn {
+  border: none;
+  background: transparent;
+  color: #058237;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-right-sidebar.dark .add-agenda-btn,
+.admin-right-sidebar.dark .clear-note-btn {
+  color: #4ade80;
+}
+
+.admin-right-sidebar .agenda-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 9px;
+  border: 1px solid #e5e7eb;
+}
+
+.admin-right-sidebar.dark .agenda-form {
+  border-color: #1c332b;
+}
+
+.admin-right-sidebar .agenda-form-row {
+  display: grid;
+  grid-template-columns: 1fr 84px;
+  gap: 6px;
+}
+
+.admin-right-sidebar .agenda-form input,
+.admin-right-sidebar .agenda-form select,
+.admin-right-sidebar .scratchpad textarea {
+  width: 100%;
+  border-radius: 7px;
+  border: 1px solid #d1d5db;
+  background-color: #f9fafb;
+  color: inherit;
+  padding: 6px 8px;
+  font-size: 0.76rem;
+}
+
+.admin-right-sidebar.dark .agenda-form input,
+.admin-right-sidebar.dark .agenda-form select,
+.admin-right-sidebar.dark .scratchpad textarea {
+  border-color: #1c332b;
+  background-color: #12241e;
+}
+
+.admin-right-sidebar .agenda-save-btn {
+  border: none;
+  border-radius: 7px;
+  background-color: #058237;
+  color: #ffffff;
+  padding: 6px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-right-sidebar .empty-agenda {
+  font-size: 0.76rem;
+  color: #6b7280;
+}
+
+.admin-right-sidebar .agenda-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-right-sidebar .agenda-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.admin-right-sidebar .agenda-card {
+  flex: 1;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.admin-right-sidebar.dark .agenda-card {
+  border-color: #1c332b;
+}
+
+.admin-right-sidebar .agenda-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  margin-bottom: 2px;
+}
+
+.admin-right-sidebar .agenda-tag {
+  font-weight: 700;
+  color: #058237;
+}
+
+.admin-right-sidebar.dark .agenda-tag {
+  color: #4ade80;
+}
+
+.admin-right-sidebar .agenda-tag.tag-flag {
+  color: #d97706;
+}
+
+.admin-right-sidebar .agenda-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.admin-right-sidebar .agenda-remove-btn {
+  width: 24px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+}
+
+.admin-right-sidebar .agenda-remove-btn:hover {
+  color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.admin-right-sidebar .scratchpad textarea {
+  resize: vertical;
+  min-height: 68px;
+}

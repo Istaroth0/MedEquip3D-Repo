@@ -6,7 +6,10 @@ import Login from './Login.jsx';
 import SignUp from './Signup.jsx';
 import Sidebar from './navpop/Sidebar.jsx';
 import RightSidebar from './navpop/RightSidebar.jsx';
+import AdminSideBar from './adminside/adminNavpop/adminSideBar.jsx';
+import AdminRightSidebar from './adminside/adminNavpop/adminRightsidebar.jsx';
 import Dashboard from './Dashboard.jsx';
+import AdminDashboard from './adminside/adminDashboard.jsx';
 import Profile from './Profile.jsx';
 import EquipmentSections from './EquipmentSections.jsx';
 import { EQUIPMENT_SECTIONS } from './equipmentSectionsData.js';
@@ -16,6 +19,7 @@ function Root() {
   const [activeNav, setActiveNav] = useState('home');
   const [activeSection, setActiveSection] = useState('Home');
   const [selectedSectionId, setSelectedSectionId] = useState(null);
+  const [activeQueue, setActiveQueue] = useState(null); // 'roles' | 'flags' | null
   const [darkMode, setDarkMode] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [rightOpen, setRightOpen] = useState(true);
@@ -47,7 +51,9 @@ function Root() {
 
   useEffect(() => {
     const loadSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       const currentUser = session?.user ?? null;
       setUser(currentUser);
 
@@ -93,6 +99,7 @@ function Root() {
           setActiveNav('home');
           setActiveSection('Home');
           setSelectedSectionId(null);
+          setActiveQueue(null);
           setPage('dashboard');
         }}
       />
@@ -109,31 +116,35 @@ function Root() {
           setActiveNav('home');
           setActiveSection('Home');
           setSelectedSectionId(null);
+          setActiveQueue(null);
           setPage('dashboard');
         }}
       />
     );
   }
 
+  const isAdmin = userRole === 'admin';
   const leftWidth = sidebarCollapsed ? '76px' : '268px';
   const isRightCollapsed = !rightOpen || activeNav === 'profile';
   const rightWidth = isRightCollapsed ? '52px' : '300px';
 
-  const isEquipmentSectionItem = EQUIPMENT_SECTIONS.some(
-    (sec) => sec.id === activeNav
-  );
-  const showSectionsBoard = activeNav === 'sections' || isEquipmentSectionItem;
+  const isEquipmentSectionItem =
+    !isAdmin && EQUIPMENT_SECTIONS.some((sec) => sec.id === activeNav);
+  const showSectionsBoard =
+    !isAdmin && (activeNav === 'sections' || isEquipmentSectionItem);
 
   const goHome = () => {
     setActiveNav('home');
     setActiveSection('Home');
     setSelectedSectionId(null);
+    setActiveQueue(null);
   };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setUser(null);
     setUserRole('instructor');
+    setActiveQueue(null);
     setPage('login');
   };
 
@@ -158,29 +169,50 @@ function Root() {
         backgroundColor: darkMode ? '#0b1526' : '#f8fafc',
       }}
     >
-      <Sidebar
-        darkMode={darkMode}
-        collapsed={sidebarCollapsed}
-        userRole={userRole}
-        userName={displayName}
-        userEmail={displayEmail}
-        initials={displayInitials}
-        onThemeChange={setDarkMode}
-        onCollapseChange={setSidebarCollapsed}
-        onSelectItem={(item) => {
-          setActiveNav(item.id);
-          setActiveSection(item.label);
+      {isAdmin ? (
+        <AdminSideBar
+          darkMode={darkMode}
+          collapsed={sidebarCollapsed}
+          userName={displayName}
+          userEmail={displayEmail}
+          initials={displayInitials}
+          onThemeChange={setDarkMode}
+          onCollapseChange={setSidebarCollapsed}
+          onSelectItem={(item) => {
+            setActiveNav(item.id);
+            setActiveSection(item.label);
+            setSelectedSectionId(null);
+            if (item.id === 'home') {
+              setActiveQueue(null);
+            }
+          }}
+          onLogout={handleLogout}
+        />
+      ) : (
+        <Sidebar
+          darkMode={darkMode}
+          collapsed={sidebarCollapsed}
+          userRole={userRole}
+          userName={displayName}
+          userEmail={displayEmail}
+          initials={displayInitials}
+          onThemeChange={setDarkMode}
+          onCollapseChange={setSidebarCollapsed}
+          onSelectItem={(item) => {
+            setActiveNav(item.id);
+            setActiveSection(item.label);
 
-          if (item.id === 'sections') {
-            setSelectedSectionId(null);
-          } else if (EQUIPMENT_SECTIONS.some((sec) => sec.id === item.id)) {
-            setSelectedSectionId(item.id);
-          } else {
-            setSelectedSectionId(null);
-          }
-        }}
-        onLogout={handleLogout}
-      />
+            if (item.id === 'sections') {
+              setSelectedSectionId(null);
+            } else if (EQUIPMENT_SECTIONS.some((sec) => sec.id === item.id)) {
+              setSelectedSectionId(item.id);
+            } else {
+              setSelectedSectionId(null);
+            }
+          }}
+          onLogout={handleLogout}
+        />
+      )}
 
       <div
         className="app-content-row"
@@ -202,13 +234,31 @@ function Root() {
             minWidth: 0,
           }}
         >
-          {activeNav === 'home' && (
-            <Dashboard
-              userName={displayName}
-              userRole={userRole}
-              darkMode={darkMode}
-            />
-          )}
+          {activeNav === 'home' &&
+            (isAdmin ? (
+              <AdminDashboard
+                userName={displayName}
+                userRole={userRole}
+                darkMode={darkMode}
+                activeQueue={activeQueue}
+                onClearQueue={() => setActiveQueue(null)}
+                onOpenSections={() => {
+                  setUserRole('instructor');
+                  setActiveNav('sections');
+                  setActiveSection('Equipment Sections');
+                }}
+                onBackToHome={() => {
+                  setUserRole('instructor');
+                  goHome();
+                }}
+              />
+            ) : (
+              <Dashboard
+                userName={displayName}
+                userRole={userRole}
+                darkMode={darkMode}
+              />
+            ))}
 
           {activeNav === 'profile' && (
             <Profile
@@ -242,11 +292,28 @@ function Root() {
         </main>
       </div>
 
-      <RightSidebar
-        darkMode={darkMode}
-        collapsed={isRightCollapsed}
-        onToggleCollapse={() => setRightOpen((prev) => !prev)}
-      />
+      {isAdmin ? (
+        <AdminRightSidebar
+          darkMode={darkMode}
+          collapsed={isRightCollapsed}
+          onToggleCollapse={() => setRightOpen((prev) => !prev)}
+          onOpenQueue={(queueType) => {
+            setActiveNav('home');
+            setActiveSection('Home');
+            setActiveQueue(queueType);
+          }}
+          onSelectEvent={(ev) => {
+            setActiveNav('home');
+            setActiveSection(ev.title);
+          }}
+        />
+      ) : (
+        <RightSidebar
+          darkMode={darkMode}
+          collapsed={isRightCollapsed}
+          onToggleCollapse={() => setRightOpen((prev) => !prev)}
+        />
+      )}
     </div>
   );
 }

@@ -13,7 +13,10 @@ import AdminDashboard from './adminside/adminDashboard.jsx';
 import Instructors from './adminside/Instructors.jsx';
 import Students from './adminside/Students.jsx';
 import RoleRequest from './adminside/roleRequest.jsx';
+import FlaggedLogs from './adminside/FlaggedLogs.jsx';
 import AdminFeedback from './adminside/adminFeedback.jsx';
+import AuditTrail from './adminside/auditTrail.jsx';
+import LabBroadcasts from './adminside/LabBroadcasts.jsx';
 import AdminProfile from './adminside/adminProfile.jsx';
 import Profile from './Profile.jsx';
 import EquipmentSections from './EquipmentSections.jsx';
@@ -144,7 +147,10 @@ function Root() {
     (activeNav === 'instructors' ||
       activeNav === 'students' ||
       activeNav === 'role-requests' ||
-      activeNav === 'feedbacks');
+      activeNav === 'flagged-logs' ||
+      activeNav === 'feedbacks' ||
+      activeNav === 'audit-trail' ||
+      activeNav === 'lab-broadcasts');
 
   const goHome = () => {
     setActiveNav('home');
@@ -287,8 +293,24 @@ function Root() {
             <RoleRequest darkMode={darkMode} onBackToHome={goHome} />
           )}
 
+          {isAdmin && activeNav === 'flagged-logs' && (
+            <FlaggedLogs darkMode={darkMode} onBackToHome={goHome} />
+          )}
+
           {isAdmin && activeNav === 'feedbacks' && (
             <AdminFeedback darkMode={darkMode} onBackToHome={goHome} />
+          )}
+
+          {isAdmin && activeNav === 'audit-trail' && (
+            <AuditTrail darkMode={darkMode} onBackToHome={goHome} />
+          )}
+
+          {isAdmin && activeNav === 'lab-broadcasts' && (
+            <LabBroadcasts
+              userName={displayName}
+              darkMode={darkMode}
+              onBackToHome={goHome}
+            />
           )}
 
           {activeNav === 'profile' &&

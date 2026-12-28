@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './Profile.css';
+import './instructorsCSS/Profile.css';
 
 const Profile = ({
   userName = 'Dr. Maria Santos, RN',

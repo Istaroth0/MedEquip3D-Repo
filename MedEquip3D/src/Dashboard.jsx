@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './Dashboard.css';
+import './instructorsCSS/Dashboard.css';
 
 const Dashboard = ({ userName = 'Chad Daeniel', darkMode = false }) => {
   const [selectedFilter, setSelectedFilter] = useState('All');

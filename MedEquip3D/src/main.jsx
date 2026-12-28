@@ -14,6 +14,7 @@ import Instructors from './adminside/Instructors.jsx';
 import Students from './adminside/Students.jsx';
 import RoleRequest from './adminside/roleRequest.jsx';
 import AdminFeedback from './adminside/adminFeedback.jsx';
+import AdminProfile from './adminside/adminProfile.jsx';
 import Profile from './Profile.jsx';
 import EquipmentSections from './EquipmentSections.jsx';
 import { EQUIPMENT_SECTIONS } from './equipmentSectionsData.js';
@@ -128,7 +129,8 @@ function Root() {
   }
 
   const isAdmin = userRole === 'admin';
-  const leftWidth = isAdmin && sidebarCollapsed ? '0px' : sidebarCollapsed ? '76px' : '268px';
+  const leftWidth =
+    isAdmin && sidebarCollapsed ? '0px' : sidebarCollapsed ? '76px' : '268px';
   const isRightCollapsed = !rightOpen || activeNav === 'profile';
   const rightWidth = isRightCollapsed ? '52px' : '300px';
 
@@ -289,16 +291,26 @@ function Root() {
             <AdminFeedback darkMode={darkMode} onBackToHome={goHome} />
           )}
 
-          {activeNav === 'profile' && (
-            <Profile
-              userName={displayName}
-              userEmail={displayEmail}
-              userRole={userRole}
-              initials={displayInitials}
-              darkMode={darkMode}
-              onBackToHome={goHome}
-            />
-          )}
+          {activeNav === 'profile' &&
+            (isAdmin ? (
+              <AdminProfile
+                userName={displayName}
+                userEmail={displayEmail}
+                userRole={userRole}
+                initials={displayInitials}
+                darkMode={darkMode}
+                onBackToHome={goHome}
+              />
+            ) : (
+              <Profile
+                userName={displayName}
+                userEmail={displayEmail}
+                userRole={userRole}
+                initials={displayInitials}
+                darkMode={darkMode}
+                onBackToHome={goHome}
+              />
+            ))}
 
           {showSectionsBoard && (
             <EquipmentSections

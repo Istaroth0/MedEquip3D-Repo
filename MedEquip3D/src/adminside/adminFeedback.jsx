@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import './adminFeedback.css';
+import './adminCSS/adminFeedback.css';
 
 const STORAGE_KEY = 'medequip3d_admin_feedbacks_v1';
 

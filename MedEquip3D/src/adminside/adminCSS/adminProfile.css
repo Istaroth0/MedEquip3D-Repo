@@ -1,0 +1,374 @@
+.admp-page {
+  padding: 24px 28px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 100%;
+}
+
+.admp-page.light {
+  color: #111827;
+}
+
+.admp-page.dark {
+  color: #e5e7eb;
+}
+
+.admp-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admp-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #058237;
+}
+
+.admp-page.dark .admp-eyebrow {
+  color: #4ade80;
+}
+
+.admp-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+.admp-subtitle {
+  font-size: 0.88rem;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.admp-page.dark .admp-subtitle {
+  color: #9ca3af;
+}
+
+.admp-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: rgba(5, 130, 55, 0.12);
+  border: 1px solid rgba(5, 130, 55, 0.3);
+  font-size: 0.84rem;
+}
+
+.admp-page.dark .admp-notice {
+  color: #86efac;
+}
+
+.admp-notice button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.admp-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .admp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admp-card {
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.admp-page.light .admp-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.admp-page.dark .admp-card {
+  background-color: #0d1a16;
+  border: 1px solid #162922;
+}
+
+.admp-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.admp-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: rgba(5, 130, 55, 0.14);
+  color: #058237;
+  font-size: 1.5rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.admp-page.dark .admp-avatar {
+  background-color: #132c23;
+  color: #4ade80;
+}
+
+.admp-muted {
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.admp-page.dark .admp-muted {
+  color: #9ca3af;
+}
+
+.admp-role-badge {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: rgba(5, 130, 55, 0.14);
+  color: #058237;
+}
+
+.admp-page.dark .admp-role-badge {
+  color: #4ade80;
+}
+
+.admp-meta-list {
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.admp-page.dark .admp-meta-list {
+  border-top-color: #162922;
+}
+
+.admp-meta-list div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admp-meta-list span {
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
+.admp-meta-list strong {
+  font-size: 0.84rem;
+}
+
+.admp-ok {
+  color: #058237;
+}
+
+.admp-page.dark .admp-ok {
+  color: #4ade80;
+}
+
+.admp-privileges {
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.admp-page.dark .admp-privileges {
+  border-top-color: #162922;
+}
+
+.admp-privileges h3 {
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.admp-privileges ul {
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.admp-page.dark .admp-privileges ul {
+  color: #9ca3af;
+}
+
+.admp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.admp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admp-section h3 {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.admp-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .admp-field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admp-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.admp-form input[type='text'],
+.admp-form input[type='email'],
+.admp-form textarea {
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 0.86rem;
+  color: inherit;
+}
+
+.admp-page.light .admp-form input[type='text'],
+.admp-page.light .admp-form input[type='email'],
+.admp-page.light .admp-form textarea {
+  background-color: #f9fafb;
+  border: 1px solid #d1d5db;
+}
+
+.admp-page.dark .admp-form input[type='text'],
+.admp-page.dark .admp-form input[type='email'],
+.admp-page.dark .admp-form textarea {
+  background-color: #12241e;
+  border: 1px solid #1f3a30;
+}
+
+.admp-form textarea {
+  resize: vertical;
+}
+
+.admp-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admp-toggle-row {
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.admp-page.light .admp-toggle-row {
+  background-color: #f8fafc;
+  border: 1px solid #e5e7eb;
+}
+
+.admp-page.dark .admp-toggle-row {
+  background-color: #12241e;
+  border: 1px solid #1b362d;
+}
+
+.admp-toggle-row div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admp-toggle-row strong {
+  font-size: 0.84rem;
+}
+
+.admp-toggle-row span {
+  font-size: 0.74rem;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.admp-page.dark .admp-toggle-row span {
+  color: #9ca3af;
+}
+
+.admp-toggle-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #058237;
+  cursor: pointer;
+}
+
+.admp-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.admp-btn-primary,
+.admp-btn-ghost {
+  border-radius: 9px;
+  padding: 9px 16px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admp-btn-primary {
+  border: none;
+  background-color: #058237;
+  color: #ffffff;
+}
+
+.admp-btn-primary:hover {
+  background-color: #046c2d;
+}
+
+.admp-btn-ghost {
+  border: 1px solid #d1d5db;
+  background: transparent;
+  color: inherit;
+}
+
+.admp-page.dark .admp-btn-ghost {
+  border-color: #1f3a30;
+}

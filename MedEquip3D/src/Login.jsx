@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { supabase } from './supabaseClient';
-import './Login.css';
+import './instructorsCSS/Login.css';
 
 const TEMP_ACCOUNTS = {
   'instructor@medequip.com': {

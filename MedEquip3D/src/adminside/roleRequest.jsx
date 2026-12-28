@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import './roleRequest.css';
+import './adminCSS/roleRequest.css';
 
 const STORAGE_KEY = 'medequip3d_temp_role_requests_v1';
 

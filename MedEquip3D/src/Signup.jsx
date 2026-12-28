@@ -1,6 +1,6 @@
 import { supabase } from './supabaseClient';
 import React, { useState } from 'react';
-import './SignUp.css';
+import './instructorsCSS/SignUp.css';
 
 const EyeIcon = () => (
   <svg

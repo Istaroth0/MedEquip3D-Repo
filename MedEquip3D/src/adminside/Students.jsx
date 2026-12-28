@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import './Students.css';
+import './adminCSS/Students.css';
 
 const STORAGE_KEY = 'medequip3d_temp_students_v1';
 

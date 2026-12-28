@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { EQUIPMENT_SECTIONS } from '../equipmentSectionsData.js';
-import './adminDashboard.css';
+import './adminCSS/adminDashboard.css';
 
 const INITIAL_FLAGS = [
   {

@@ -6,7 +6,7 @@ import Login from './Login.jsx';
 import SignUp from './Signup.jsx';
 import Sidebar from './navpop/Sidebar.jsx';
 import RightSidebar from './navpop/RightSidebar.jsx';
-import AdminSideBar from './adminside/adminNavpop/adminSideBar.jsx';
+import AdminSideBar from './adminside/adminNavpop/adminSidebar.jsx';
 import AdminRightSidebar from './adminside/adminNavpop/adminRightsidebar.jsx';
 import Dashboard from './Dashboard.jsx';
 import AdminDashboard from './adminside/adminDashboard.jsx';
@@ -41,7 +41,6 @@ function Root() {
     );
   }, [darkMode]);
 
-  // Helper para kunin ang role mula sa profiles table
   const fetchUserRole = async (userId) => {
     const { data: profile, error } = await supabase
       .from('profiles')
@@ -132,8 +131,7 @@ function Root() {
   }
 
   const isAdmin = userRole === 'admin';
-  const leftWidth =
-    isAdmin && sidebarCollapsed ? '0px' : sidebarCollapsed ? '76px' : '268px';
+  const leftWidth = sidebarCollapsed ? '76px' : '268px';
   const isRightCollapsed = !rightOpen || activeNav === 'profile';
   const rightWidth = isRightCollapsed ? '52px' : '300px';
 
@@ -151,6 +149,10 @@ function Root() {
       activeNav === 'feedbacks' ||
       activeNav === 'audit-trail' ||
       activeNav === 'lab-broadcasts');
+
+  const handleCollapseChange = (nextCollapsed) => {
+    setSidebarCollapsed(Boolean(nextCollapsed));
+  };
 
   const goHome = () => {
     setActiveNav('home');
@@ -182,6 +184,7 @@ function Root() {
       className={`app-shell ${sidebarCollapsed ? 'is-collapsed' : 'is-expanded'} ${
         darkMode ? 'dark' : 'light'
       }`}
+      data-sidebar-collapsed={sidebarCollapsed ? 'true' : 'false'}
       style={{
         minHeight: '100dvh',
         width: '100%',
@@ -196,15 +199,19 @@ function Root() {
           userEmail={displayEmail}
           initials={displayInitials}
           onThemeChange={setDarkMode}
-          onCollapseChange={setSidebarCollapsed}
+          onCollapseChange={handleCollapseChange}
           onSelectItem={(item) => {
-            setActiveNav(item.id);
+            const normalizedId =
+              item.id === 'lab-broadcast' ? 'lab-broadcasts' : item.id;
+            setActiveNav(normalizedId);
             setActiveSection(item.label);
             setSelectedSectionId(null);
-            if (item.id === 'home') {
+            if (normalizedId === 'home') {
               setActiveQueue(null);
-            } else if (item.id === 'flagged-logs') {
+            } else if (normalizedId === 'flagged-logs') {
               setActiveQueue('flags');
+            } else if (normalizedId === 'role-requests') {
+              setActiveQueue('roles');
             }
           }}
           onLogout={handleLogout}
@@ -218,7 +225,7 @@ function Root() {
           userEmail={displayEmail}
           initials={displayInitials}
           onThemeChange={setDarkMode}
-          onCollapseChange={setSidebarCollapsed}
+          onCollapseChange={handleCollapseChange}
           onSelectItem={(item) => {
             setActiveNav(item.id);
             setActiveSection(item.label);

@@ -1,60 +1,41 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import './adminCSS/LabBroadcast.css';
 
-const STORAGE_KEY = 'medequip3d_lab_broadcasts_v1';
+const STORAGE_KEY = 'medequip3d_temp_lab_broadcasts_v1';
 
 const INITIAL_BROADCASTS = [
   {
-    id: 'BC-304',
-    title: 'AED Station 2 Calibration & Audio Check',
-    audience: 'Instructors & Students',
-    cohort: 'All Level 4 Cohorts',
-    priority: 'Maintenance',
+    id: 'BRD-301',
+    title: 'Ventilator Station Calibration Notice',
+    audience: 'Instructors & BSN 4A',
+    severity: 'Warning',
     status: 'Active',
-    author: 'System Admin',
-    createdAt: 'Today · 03:40 AM',
-    expiresAt: '2026-12-31',
+    sentAt: '25m ago',
+    expiresIn: '4 hours',
     message:
-      'AED / Defibrillator station 2 is undergoing electrode pad sensor calibration. Use Station 1 or AR desktop preview for morning drills.',
+      'Station 2 Mechanical Ventilator is undergoing PEEP sensor check. Route trainees to Station 1 or 3.',
   },
   {
-    id: 'BC-303',
-    title: 'OSCE Check-Off Rubric Update',
+    id: 'BRD-302',
+    title: 'OSCE Simulation Lab Briefing',
+    audience: 'All Cohorts',
+    severity: 'Info',
+    status: 'Active',
+    sentAt: '3h ago',
+    expiresIn: 'Today',
+    message:
+      'Reminder: verify ARCore marker lighting and complete bolus log sign-offs before 5:00 PM.',
+  },
+  {
+    id: 'BRD-303',
+    title: 'Nightly Sync Maintenance Window',
     audience: 'Instructors',
-    cohort: 'BSN 4A & BSN 4B',
-    priority: 'Notice',
-    status: 'Active',
-    author: 'System Admin',
-    createdAt: 'Yesterday · 05:15 PM',
-    expiresAt: '2027-01-10',
-    message:
-      'Please verify 125 mL/hr bolus dosage confirmation before signing off volumetric infusion pump evaluations.',
-  },
-  {
-    id: 'BC-302',
-    title: 'Nightly ARCore Node Maintenance Window',
-    audience: 'Students',
-    cohort: 'BSN 4B · Diagnostics',
-    priority: 'Urgent',
-    status: 'Scheduled',
-    author: 'System Admin',
-    createdAt: '2026-12-27 · 02:00 PM',
-    expiresAt: '2026-12-30',
-    message:
-      'Cloud sync for 3D ECG overlays pauses briefly from 11:30 PM to 12:00 AM. Save local lab notes beforehand.',
-  },
-  {
-    id: 'BC-301',
-    title: 'Fall Lab Orientation Deck Archived',
-    audience: 'All Users',
-    cohort: 'All Cohorts',
-    priority: 'Notice',
+    severity: 'Info',
     status: 'Archived',
-    author: 'System Admin',
-    createdAt: '2026-12-20 · 09:00 AM',
-    expiresAt: '2026-12-26',
+    sentAt: 'Yesterday',
+    expiresIn: 'Completed',
     message:
-      'Previous semester onboarding slides have been moved to the department archive.',
+      'Database snapshot completed; draft rubrics queued during maintenance synced cleanly.',
   },
 ];
 
@@ -63,39 +44,27 @@ function loadBroadcasts() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_BROADCASTS;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_BROADCASTS;
+    return Array.isArray(parsed) && parsed.length > 0
+      ? parsed
+      : INITIAL_BROADCASTS;
   } catch {
     return INITIAL_BROADCASTS;
   }
 }
 
-const AUDIENCES = ['All Users', 'Instructors & Students', 'Instructors', 'Students'];
-const COHORTS = [
-  'All Level 4 Cohorts',
-  'All Cohorts',
-  'BSN 4A · Medication Safety',
-  'BSN 4B · Diagnostics',
-  'BSN 4A & BSN 4B',
-];
-const PRIORITIES = ['Notice', 'Maintenance', 'Urgent'];
+const LabBroadcast = ({ darkMode = false, onBackToHome }) => {
+  const [broadcasts, setBroadcasts] = useState(() => loadBroadcasts());
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [query, setQuery] = useState('');
+  const [toast, setToast] = useState('');
 
-const LabBroadcasts = ({
-  userName = 'System Admin',
-  darkMode = false,
-  onBackToHome,
-}) => {
-  const [broadcasts, setBroadcasts] = useState(loadBroadcasts);
-  const [statusFilter, setStatusFilter] = useState('All'); // 'All' | 'Active' | 'Scheduled' | 'Archived'
-  const [search, setSearch] = useState('');
-  const [notice, setNotice] = useState('');
-
-  const [title, setTitle] = useState('');
-  const [audience, setAudience] = useState('Instructors & Students');
-  const [cohort, setCohort] = useState('All Level 4 Cohorts');
-  const [priority, setPriority] = useState('Notice');
-  const [status, setStatus] = useState('Active');
-  const [expiresAt, setExpiresAt] = useState('2027-01-15');
-  const [message, setMessage] = useState('');
+  const [draft, setDraft] = useState({
+    title: '',
+    audience: 'All Cohorts',
+    severity: 'Info',
+    expiresIn: 'Today',
+    message: '',
+  });
 
   useEffect(() => {
     try {
@@ -105,95 +74,117 @@ const LabBroadcasts = ({
     }
   }, [broadcasts]);
 
-  const stats = useMemo(() => {
-    const total = broadcasts.length;
-    const active = broadcasts.filter((b) => b.status === 'Active').length;
-    const scheduled = broadcasts.filter((b) => b.status === 'Scheduled').length;
-    const urgent = broadcasts.filter(
-      (b) => b.priority === 'Urgent' && b.status !== 'Archived'
-    ).length;
-    return { total, active, scheduled, urgent };
-  }, [broadcasts]);
-
-  const filteredBroadcasts = useMemo(() => {
-    const q = search.trim().toLowerCase();
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
     return broadcasts.filter((item) => {
       if (statusFilter !== 'All' && item.status !== statusFilter) return false;
       if (!q) return true;
       return (
-        item.id.toLowerCase().includes(q) ||
         item.title.toLowerCase().includes(q) ||
         item.audience.toLowerCase().includes(q) ||
-        item.cohort.toLowerCase().includes(q) ||
-        item.message.toLowerCase().includes(q)
+        item.message.toLowerCase().includes(q) ||
+        item.id.toLowerCase().includes(q)
       );
     });
-  }, [broadcasts, statusFilter, search]);
+  }, [broadcasts, statusFilter, query]);
+
+  const counts = useMemo(() => {
+    const active = broadcasts.filter((b) => b.status === 'Active').length;
+    const urgent = broadcasts.filter(
+      (b) => b.status === 'Active' && b.severity === 'Urgent'
+    ).length;
+    const archived = broadcasts.filter((b) => b.status === 'Archived').length;
+    return { total: broadcasts.length, active, urgent, archived };
+  }, [broadcasts]);
 
   const handlePublish = (e) => {
     e.preventDefault();
-    if (!title.trim() || !message.trim()) return;
+    const title = draft.title.trim();
+    const message = draft.message.trim();
+    if (!title || !message) return;
 
-    const nextNum = 305 + broadcasts.length;
     const entry = {
-      id: `BC-${nextNum}`,
-      title: title.trim(),
-      audience,
-      cohort,
-      priority,
-      status,
-      author: userName,
-      createdAt: 'Just now',
-      expiresAt: expiresAt || 'No expiry',
-      message: message.trim(),
+      id: `BRD-${301 + broadcasts.length}`,
+      title,
+      audience: draft.audience,
+      severity: draft.severity,
+      status: 'Active',
+      sentAt: 'Just now',
+      expiresIn: draft.expiresIn.trim() || 'Today',
+      message,
     };
 
     setBroadcasts((prev) => [entry, ...prev]);
-    setTitle('');
-    setMessage('');
-    setNotice(`Broadcast ${entry.id} (${entry.status.toLowerCase()}) published.`);
+    setDraft({
+      title: '',
+      audience: 'All Cohorts',
+      severity: 'Info',
+      expiresIn: 'Today',
+      message: '',
+    });
+    setToast(`Broadcast ${entry.id} published to ${entry.audience}.`);
   };
 
-  const setBroadcastStatus = (id, nextStatus) => {
+  const toggleArchive = (id) => {
     setBroadcasts((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: nextStatus } : item))
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const nextStatus = item.status === 'Active' ? 'Archived' : 'Active';
+        return { ...item, status: nextStatus };
+      })
     );
-    setNotice(`${id} marked as ${nextStatus}.`);
+    setToast(`Updated status for ${id}.`);
   };
 
   const handleDelete = (id) => {
     setBroadcasts((prev) => prev.filter((item) => item.id !== id));
-    setNotice(`Deleted broadcast ${id}.`);
+    setToast(`Deleted ${id}.`);
+  };
+
+  const handleResetDemo = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setBroadcasts(INITIAL_BROADCASTS);
+    setToast('Temporary broadcasts reset.');
   };
 
   return (
     <div className={`lbc-page ${darkMode ? 'dark' : 'light'}`}>
       <header className="lbc-header">
         <div>
-          <p className="lbc-eyebrow">Admin Console · Announcements</p>
-          <h1 className="lbc-title">Lab Broadcasts</h1>
+          <p className="lbc-eyebrow">Admin Console · Lab Announcements</p>
+          <h1 className="lbc-title">Lab Broadcast</h1>
           <p className="lbc-subtitle">
-            Send maintenance alerts, OSCE reminders, and cohort notices across MedEquip3D.
+            Send real-time notices to simulation labs. Stored temporarily in{' '}
+            <code>localStorage</code> until connected to Supabase.
           </p>
         </div>
 
-        {onBackToHome && (
+        <div className="lbc-actions">
           <button
             type="button"
             className="lbc-btn-ghost"
-            onClick={onBackToHome}
+            onClick={handleResetDemo}
           >
-            Back to Dashboard
+            Reset Mock Data
           </button>
-        )}
+          {onBackToHome && (
+            <button
+              type="button"
+              className="lbc-btn-ghost"
+              onClick={onBackToHome}
+            >
+              Dashboard
+            </button>
+          )}
+        </div>
       </header>
 
-      {notice && (
+      {toast && (
         <div className="lbc-notice" role="status">
-          <span>{notice}</span>
+          <span>{toast}</span>
           <button
             type="button"
-            onClick={() => setNotice('')}
+            onClick={() => setToast('')}
             aria-label="Dismiss notice"
           >
             &times;
@@ -201,121 +192,86 @@ const LabBroadcasts = ({
         </div>
       )}
 
-      <section className="lbc-kpis" aria-label="Broadcast summary metrics">
-        <div className="lbc-kpi">
-          <span>Total Broadcasts</span>
-          <strong>{stats.total}</strong>
-          <small>All announcements</small>
-        </div>
+      <section className="lbc-kpis" aria-label="Broadcast metrics">
         <div className="lbc-kpi accent">
-          <span>Active</span>
-          <strong>{stats.active}</strong>
-          <small>Visible to targets</small>
-        </div>
-        <div className="lbc-kpi info">
-          <span>Scheduled</span>
-          <strong>{stats.scheduled}</strong>
-          <small>Queued windows</small>
+          <span>Active Broadcasts</span>
+          <strong>{counts.active}</strong>
         </div>
         <div className="lbc-kpi warn">
-          <span>Urgent Open</span>
-          <strong>{stats.urgent}</strong>
-          <small>High-visibility alerts</small>
+          <span>Urgent Alerts</span>
+          <strong>{counts.urgent}</strong>
+        </div>
+        <div className="lbc-kpi info">
+          <span>Archived</span>
+          <strong>{counts.archived}</strong>
+        </div>
+        <div className="lbc-kpi">
+          <span>Total Logged</span>
+          <strong>{counts.total}</strong>
         </div>
       </section>
 
       <div className="lbc-grid">
-        {/* Composer */}
         <form className="lbc-composer" onSubmit={handlePublish}>
           <div className="lbc-panel-head">
-            <h2>New Broadcast</h2>
-            <p>Draft and publish a lab-wide or cohort notice.</p>
+            <h2>New Lab Broadcast</h2>
           </div>
 
           <label className="lbc-field">
-            Headline
+            <span>Headline *</span>
             <input
               type="text"
-              placeholder="e.g., Ventilator Station 3 offline for firmware check"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              value={draft.title}
+              onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+              placeholder="e.g., AED Trainer Battery Swap"
               required
             />
           </label>
 
           <div className="lbc-row-2">
             <label className="lbc-field">
-              Audience
+              <span>Audience</span>
               <select
-                value={audience}
-                onChange={(e) => setAudience(e.target.value)}
+                value={draft.audience}
+                onChange={(e) => setDraft({ ...draft, audience: e.target.value })}
               >
-                {AUDIENCES.map((aud) => (
-                  <option key={aud} value={aud}>
-                    {aud}
-                  </option>
-                ))}
+                <option value="All Cohorts">All Cohorts</option>
+                <option value="Instructors">Instructors</option>
+                <option value="Instructors & BSN 4A">Instructors &amp; BSN 4A</option>
+                <option value="Instructors & BSN 4B">Instructors &amp; BSN 4B</option>
               </select>
             </label>
 
             <label className="lbc-field">
-              Priority
+              <span>Severity</span>
               <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
+                value={draft.severity}
+                onChange={(e) => setDraft({ ...draft, severity: e.target.value })}
               >
-                {PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="lbc-row-2">
-            <label className="lbc-field">
-              Cohort / Lab Scope
-              <select
-                value={cohort}
-                onChange={(e) => setCohort(e.target.value)}
-              >
-                {COHORTS.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="lbc-field">
-              Status
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-              >
-                <option value="Active">Active</option>
-                <option value="Scheduled">Scheduled</option>
+                <option value="Info">Info</option>
+                <option value="Warning">Warning</option>
+                <option value="Urgent">Urgent</option>
               </select>
             </label>
           </div>
 
           <label className="lbc-field">
-            Expires On
+            <span>Duration / Window</span>
             <input
-              type="date"
-              value={expiresAt}
-              onChange={(e) => setExpiresAt(e.target.value)}
+              type="text"
+              value={draft.expiresIn}
+              onChange={(e) => setDraft({ ...draft, expiresIn: e.target.value })}
+              placeholder="e.g., 2 hours, Today"
             />
           </label>
 
           <label className="lbc-field">
-            Message
+            <span>Message *</span>
             <textarea
               rows={4}
-              placeholder="Include room numbers, equipment IDs, or instructions for trainees..."
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              value={draft.message}
+              onChange={(e) => setDraft({ ...draft, message: e.target.value })}
+              placeholder="Write instructions for lab stations, equipment swaps, or OSCE schedules..."
               required
             />
           </label>
@@ -325,80 +281,62 @@ const LabBroadcasts = ({
           </button>
         </form>
 
-        {/* Feed */}
-        <section className="lbc-feed-panel" aria-label="Published broadcasts">
+        <section className="lbc-feed-panel" aria-label="Broadcast history">
           <div className="lbc-toolbar">
-            <div className="lbc-tabs" role="tablist" aria-label="Broadcast status">
-              {['All', 'Active', 'Scheduled', 'Archived'].map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  role="tab"
-                  aria-selected={statusFilter === st}
-                  className={`lbc-tab ${statusFilter === st ? 'active' : ''}`}
-                  onClick={() => setStatusFilter(st)}
-                >
-                  {st}
-                </button>
-              ))}
-            </div>
-
             <input
               type="search"
               className="lbc-input"
-              placeholder="Search broadcasts..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search ID, title, audience, message..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
             />
+            <select
+              className="lbc-input"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="All">All statuses</option>
+              <option value="Active">Active</option>
+              <option value="Archived">Archived</option>
+            </select>
           </div>
 
           <div className="lbc-list">
-            {filteredBroadcasts.length === 0 ? (
-              <div className="lbc-empty">No broadcasts match your filters.</div>
+            {filtered.length === 0 ? (
+              <p className="lbc-empty">No broadcasts match this filter.</p>
             ) : (
-              filteredBroadcasts.map((item) => (
+              filtered.map((item) => (
                 <article
                   key={item.id}
                   className={`lbc-card ${item.status === 'Archived' ? 'archived' : ''}`}
                 >
                   <div className="lbc-card-top">
                     <div className="lbc-badges">
-                      <span className="lbc-mono">{item.id}</span>
-                      <span className={`lbc-pill pri-${item.priority.toLowerCase()}`}>
-                        {item.priority}
+                      <span className={`lbc-pill sev-${item.severity.toLowerCase()}`}>
+                        {item.severity}
                       </span>
                       <span className={`lbc-pill st-${item.status.toLowerCase()}`}>
                         {item.status}
                       </span>
+                      <span className="lbc-mono">{item.id}</span>
                     </div>
-                    <span className="lbc-muted">{item.createdAt}</span>
+                    <span className="lbc-muted">
+                      {item.sentAt} · {item.expiresIn}
+                    </span>
                   </div>
 
                   <h3>{item.title}</h3>
-                  <p className="lbc-meta">
-                    {item.audience} · {item.cohort} · Expires {item.expiresAt}
-                  </p>
+                  <p className="lbc-meta">Target: {item.audience}</p>
                   <p className="lbc-body">{item.message}</p>
 
                   <div className="lbc-card-actions">
-                    {item.status !== 'Active' && (
-                      <button
-                        type="button"
-                        className="lbc-mini-btn primary"
-                        onClick={() => setBroadcastStatus(item.id, 'Active')}
-                      >
-                        Activate
-                      </button>
-                    )}
-                    {item.status !== 'Archived' && (
-                      <button
-                        type="button"
-                        className="lbc-mini-btn"
-                        onClick={() => setBroadcastStatus(item.id, 'Archived')}
-                      >
-                        Archive
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="lbc-mini-btn"
+                      onClick={() => toggleArchive(item.id)}
+                    >
+                      {item.status === 'Active' ? 'Archive' : 'Republish'}
+                    </button>
                     <button
                       type="button"
                       className="lbc-mini-btn danger"
@@ -417,4 +355,4 @@ const LabBroadcasts = ({
   );
 };
 
-export default LabBroadcasts;
+export default LabBroadcast;

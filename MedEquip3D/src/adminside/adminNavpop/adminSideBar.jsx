@@ -35,11 +35,11 @@ const CollapseIcon = () => (
   </svg>
 );
 
-const OpenSidebarIcon = () => (
+const ExpandIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <line x1="4" y1="6" x2="20" y2="6" />
-    <line x1="4" y1="12" x2="20" y2="12" />
-    <line x1="4" y1="18" x2="20" y2="18" />
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <line x1="9" y1="4" x2="9" y2="20" />
+    <polyline points="13 9 16 12 13 15" />
   </svg>
 );
 
@@ -78,6 +78,14 @@ const FlagIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
     <line x1="4" y1="22" x2="4" y2="15" />
+  </svg>
+);
+
+const LabBroadcastIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m3 11 14-5v12L3 13v-2z" />
+    <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+    <path d="M20.5 8.5a6 6 0 0 1 0 7" />
   </svg>
 );
 
@@ -152,6 +160,7 @@ const ADMIN_NAV_ITEMS = [
   { id: 'students', label: 'Students', icon: StudentsIcon },
   { id: 'role-requests', label: 'Role Requests', icon: ShieldCheckIcon, badgeKey: 'roles' },
   { id: 'flagged-logs', label: 'Flagged Logs', icon: FlagIcon, badgeKey: 'flags' },
+  { id: 'lab-broadcast', label: 'Lab Broadcast', icon: LabBroadcastIcon, badgeKey: 'broadcasts' },
   { id: 'feedbacks', label: 'Feedbacks', icon: FeedbacksNavIcon },
   { id: 'audit-trail', label: 'Audit Trail', icon: AuditIcon },
 ];
@@ -164,6 +173,7 @@ const AdminSideBar = ({
   collapsed,
   pendingRoleCount = 2,
   openFlagCount = 2,
+  activeBroadcastCount = 0,
   onThemeChange,
   onSelectItem,
   onCollapseChange,
@@ -280,27 +290,15 @@ const AdminSideBar = ({
   const getNavBadge = (badgeKey) => {
     if (badgeKey === 'roles') return pendingRoleCount;
     if (badgeKey === 'flags') return openFlagCount;
+    if (badgeKey === 'broadcasts') return activeBroadcastCount;
     return 0;
   };
 
   return (
     <div ref={sidebarRef}>
-      {isCollapsed && (
-        <button
-          type="button"
-          className={`admin-sidebar-reopen-btn ${themeClass}`}
-          onClick={() => setCollapsedState(false)}
-          aria-label="Open admin sidebar"
-          title="Open sidebar"
-        >
-          <OpenSidebarIcon />
-        </button>
-      )}
-
       <aside
-        className={`admin-sidebar ${isCollapsed ? 'is-closed' : ''} ${themeClass}`}
+        className={`admin-sidebar ${isCollapsed ? 'collapsed' : ''} ${themeClass}`}
         aria-label="Admin Sidebar Navigation"
-        aria-hidden={isCollapsed}
       >
         <div className="sidebar-header">
           <a
@@ -312,18 +310,18 @@ const AdminSideBar = ({
             }}
             title="MedEquip3D Admin"
           >
-            <MedEquipLogo compact={false} />
+            <MedEquipLogo compact={isCollapsed} />
           </a>
 
           <button
             type="button"
             className="collapse-btn"
-            onClick={() => setCollapsedState(true)}
-            aria-label="Close sidebar"
+            onClick={() => setCollapsedState(!isCollapsed)}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!isCollapsed}
-            title="Close sidebar"
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            <CollapseIcon />
+            {isCollapsed ? <ExpandIcon /> : <CollapseIcon />}
           </button>
         </div>
 
@@ -341,8 +339,8 @@ const AdminSideBar = ({
                 <span className="nav-icon">
                   <Icon />
                 </span>
-                <span className="nav-label">{label}</span>
-                {badgeValue > 0 && (
+                {!isCollapsed && <span className="nav-label">{label}</span>}
+                {!isCollapsed && badgeValue > 0 && (
                   <span className="nav-badge-subtle">{badgeValue}</span>
                 )}
               </button>
@@ -361,8 +359,8 @@ const AdminSideBar = ({
             <span className="nav-icon">
               <BellIcon />
             </span>
-            <span className="nav-label">Notifications</span>
-            {unreadCount > 0 && (
+            {!isCollapsed && <span className="nav-label">Notifications</span>}
+            {!isCollapsed && unreadCount > 0 && (
               <span className="nav-badge-count">{unreadCount}</span>
             )}
           </button>
@@ -377,47 +375,54 @@ const AdminSideBar = ({
             <span className="nav-icon">
               <FeedbackIcon />
             </span>
-            <span className="nav-label">Send feedback</span>
+            {!isCollapsed && <span className="nav-label">Send feedback</span>}
           </button>
 
           <button
             type="button"
             className="nav-item mode-row"
+            onClick={() => {
+              if (isCollapsed) handleThemeToggle();
+            }}
             title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
             <span className="nav-icon">
               {darkMode ? <MoonIcon /> : <SunIcon />}
             </span>
-            <span className="nav-label">{darkMode ? 'Dark Mode' : 'Light Mode'}</span>
-            <span
-              role="switch"
-              tabIndex={0}
-              aria-checked={darkMode}
-              aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className={`theme-switch ${darkMode ? 'on' : ''}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleThemeToggle();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
+            {!isCollapsed && (
+              <span className="nav-label">{darkMode ? 'Dark Mode' : 'Light Mode'}</span>
+            )}
+            {!isCollapsed && (
+              <span
+                role="switch"
+                tabIndex={0}
+                aria-checked={darkMode}
+                aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                className={`theme-switch ${darkMode ? 'on' : ''}`}
+                onClick={(e) => {
                   e.stopPropagation();
                   handleThemeToggle();
-                }
-              }}
-            >
-              <span className="theme-switch-track-icon sun-cue" aria-hidden="true">
-                <SunIcon />
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleThemeToggle();
+                  }
+                }}
+              >
+                <span className="theme-switch-track-icon sun-cue" aria-hidden="true">
+                  <SunIcon />
+                </span>
+                <span className="theme-switch-track-icon moon-cue" aria-hidden="true">
+                  <MoonIcon />
+                </span>
+                <span className="theme-switch-thumb">
+                  {darkMode ? <MoonIcon /> : <SunIcon />}
+                </span>
               </span>
-              <span className="theme-switch-track-icon moon-cue" aria-hidden="true">
-                <MoonIcon />
-              </span>
-              <span className="theme-switch-thumb">
-                {darkMode ? <MoonIcon /> : <SunIcon />}
-              </span>
-            </span>
+            )}
           </button>
 
           <div className="profile-card" title={userName} ref={profileMenuRef}>
@@ -433,26 +438,33 @@ const AdminSideBar = ({
               {initials}
             </button>
 
-            <div className="profile-info">
-              <span className="profile-name">{userName}</span>
-              <span className="profile-email">{userEmail}</span>
-            </div>
+            {!isCollapsed && (
+              <div className="profile-info">
+                <span className="profile-name">{userName}</span>
+                <span className="profile-email">{userEmail}</span>
+              </div>
+            )}
 
-            <button
-              type="button"
-              className="profile-more-btn"
-              onClick={() => {
-                setActivePopup(null);
-                setProfileMenuOpen((prev) => !prev);
-              }}
-              aria-label="More account options"
-              aria-expanded={profileMenuOpen}
-            >
-              <MoreDotsIcon />
-            </button>
+            {!isCollapsed && (
+              <button
+                type="button"
+                className="profile-more-btn"
+                onClick={() => {
+                  setActivePopup(null);
+                  setProfileMenuOpen((prev) => !prev);
+                }}
+                aria-label="More account options"
+                aria-expanded={profileMenuOpen}
+              >
+                <MoreDotsIcon />
+              </button>
+            )}
 
             {profileMenuOpen && (
-              <div role="menu" className={`profile-menu ${themeClass}`}>
+              <div
+                role="menu"
+                className={`profile-menu ${isCollapsed ? 'is-collapsed' : ''} ${themeClass}`}
+              >
                 <button
                   type="button"
                   role="menuitem"
@@ -483,11 +495,11 @@ const AdminSideBar = ({
       </aside>
 
       {/* Notifications Popup */}
-      {!isCollapsed && activePopup === 'notifications' && (
+      {activePopup === 'notifications' && (
         <div
           role="dialog"
           aria-label="Notifications"
-          className={`sidebar-popup ${themeClass}`}
+          className={`sidebar-popup ${isCollapsed ? 'is-collapsed' : ''} ${themeClass}`}
         >
           <div className="popup-header">
             <div>
@@ -554,11 +566,11 @@ const AdminSideBar = ({
       )}
 
       {/* Send Feedback Popup */}
-      {!isCollapsed && activePopup === 'feedback' && (
+      {activePopup === 'feedback' && (
         <div
           role="dialog"
           aria-label="Send feedback"
-          className={`sidebar-popup ${themeClass}`}
+          className={`sidebar-popup ${isCollapsed ? 'is-collapsed' : ''} ${themeClass}`}
         >
           <div className="popup-header">
             <div>
